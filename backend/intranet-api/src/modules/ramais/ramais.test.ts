@@ -69,8 +69,8 @@ describe("GET /v1/ramais", () => {
         RAMAL: "9512",
         NOME: "FUNCIONARIO TESTE",
         DEPARTAMENTO: "TI",
-        EMAIL: "teste@empresa.com.br",
-        LOGIN: "teste",
+        EMAIL: "teste@sicoob.com.br",
+        LOGIN: "TESTE",
       },
     ];
 

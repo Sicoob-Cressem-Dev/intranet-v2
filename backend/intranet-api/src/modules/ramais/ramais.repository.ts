@@ -1,4 +1,5 @@
 import oracledb from "oracledb";
+import type { RamalRow } from "./ramais.rules";
 
 export type RamaisFiltros = {
   q: string | null;
@@ -95,7 +96,7 @@ export const ramaisRepository = {
     const connection = await oracledb.getConnection();
 
     try {
-      const result = await connection.execute(
+      const result = await connection.execute<RamalRow>(
         sql,
         {
           q: filtros.q,

@@ -1,3 +1,4 @@
+import { prepareRamal } from "./ramais.rules";
 import {
   ramaisRepository,
   type RamaisFiltros,
@@ -45,6 +46,7 @@ export const ramaisService = {
       sortOrder: normalizeSortOrder(params.sortOrder),
     };
 
-    return ramaisRepository.listar(filtros);
+    const rows = await ramaisRepository.listar(filtros);
+    return rows.map(prepareRamal).filter((row) => row !== null);
   },
 };
