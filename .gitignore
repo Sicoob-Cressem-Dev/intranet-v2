@@ -1,0 +1,69 @@
+
+# ==========================================
+# INTRANET CRESSEM V2 - GITIGNORE
+# ==========================================
+
+# Dependencias
+node_modules/
+
+# Variaveis de ambiente e credenciais
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Certificados e chaves privadas
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.sso
+
+# Frontend - Next.js
+.next/
+out/
+.vercel/
+next-env.d.ts
+
+# Backend - Node.js / TypeScript
+dist/
+build/
+*.tsbuildinfo
+
+# Testes automatizados
+coverage/
+.nyc_output/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Arquivos temporarios
+tmp/
+temp/
+.cache/
+*.tmp
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDEs e editores
+.vscode/
+.idea/
+*.swp
+
+# Backups
+*.bak
+*.backup
+*.zip
+
+# Oracle - Configuracoes locais
+tnsnames.ora
+sqlnet.ora
+ldap.ora
