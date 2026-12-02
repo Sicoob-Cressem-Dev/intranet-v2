@@ -7,6 +7,7 @@ export type Ramal = {
   DEPARTAMENTO: string | null;
   EMAIL: string | null;
   LOGIN: string | null;
+  EMAIL_STATUS?: "invalid";
 };
 
 export type RamaisQuery = {
@@ -20,7 +21,13 @@ export type RamaisQuery = {
   sortOrder?: "asc" | "desc";
 };
 
-export async function listarRamais(params: RamaisQuery = {}): Promise<Ramal[]> {
-  const response = await api.get<{ data: Ramal[] }>("/v1/ramais", { params });
+export async function listarRamais(
+  params: RamaisQuery = {},
+  signal?: AbortSignal,
+): Promise<Ramal[]> {
+  const response = await api.get<{ data: Ramal[] }>("/v1/ramais", {
+    params,
+    signal,
+  });
   return Array.isArray(response.data?.data) ? response.data.data : [];
 }

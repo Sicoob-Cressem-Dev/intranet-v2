@@ -3,9 +3,7 @@ import axios, { AxiosError } from "axios";
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 if (!API_URL) {
-  throw new Error(
-    "A variável NEXT_PUBLIC_API_URL não foi configurada."
-  );
+  throw new Error("A variável NEXT_PUBLIC_API_URL não foi configurada.");
 }
 
 export const api = axios.create({
@@ -23,5 +21,5 @@ api.interceptors.response.use(
 
   (error: AxiosError) => {
     return Promise.reject(error);
-  }
+  },
 );
