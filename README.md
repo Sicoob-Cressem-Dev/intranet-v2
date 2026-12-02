@@ -130,9 +130,9 @@ As rotas de negócio utilizam o prefixo `/v1`. Sempre que um endpoint for criado
 
 ## Padrão de desenvolvimento
 
-Antes de criar uma consulta, componente ou endpoint, vale verificar se já existe algo que atende à mesma necessidade.
+Antes de criar uma consulta, componente ou endpoint, vale verificar se já existe algo que atende a mesma necessidade.
 
-Por exemplo, se várias telas utilizam uma consulta de associados e uma nova demanda precisa de mais um campo cadastral, podemos evoluir a consulta existente, desde que o dado pertença à mesma responsabilidade, o contrato continue compatível e as permissões permitam sua exposição. Se houver uma regra de negócio ou necessidade de acesso diferente, faz sentido criar um método ou endpoint específico.
+Por exemplo, se várias telas utilizam uma consulta de associados e uma nova demanda precisa de mais um campo cadastral, podemos evoluir a consulta existente, desde que o dado pertença a mesma responsabilidade, o contrato continue compatível e as permissões permitam sua exposição. Se houver uma regra de negócio ou necessidade de acesso diferente, faz sentido criar um método ou endpoint específico.
 
 O objetivo é evitar tanto a duplicidade quanto a concentração de responsabilidades em um único arquivo.
 
