@@ -1,4 +1,7 @@
-import { Client } from "ldapts";
+import {
+  Client,
+  InvalidCredentialsError,
+} from "ldapts";
 
 import type { AuthUser } from "./auth.types";
 
@@ -125,8 +128,14 @@ export class LdapAuthService implements AdAuthenticator {
         ramal: getAttribute(user.telephoneNumber),
         grupos,
       };
-    } finally {
-      await client.unbind().catch(() => undefined);
-    }
+    } catch (error: unknown) {
+  if (error instanceof InvalidCredentialsError) {
+    return null;
+  }
+
+  throw error;
+} finally {
+  await client.unbind().catch(() => undefined);
+}
   }
 }

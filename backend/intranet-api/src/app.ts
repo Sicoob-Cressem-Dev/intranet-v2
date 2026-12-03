@@ -1,18 +1,26 @@
+
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import { env } from "./config/env";
 import { apiReference } from "@scalar/express-api-reference";
+
+import { env } from "./config/env";
+import { AD_GROUPS } from "./config/ad-groups";
 import { openApiDocument } from "./config/openapi";
-import { ramaisRoutes } from "./modules/ramais/ramais.routes";
-import { errorMiddleware } from "./shared/middleware/error.middleware";
-import { apiRateLimiter } from "./shared/middleware/rate-limit.middleware";
+
 import { createAuthRoutes } from "./modules/auth/auth.routes";
-import type { AdAuthenticator } from "./modules/auth/auth.service";
+import { LdapAuthService } from "./modules/auth/auth.service";
+
+import { ramaisRoutes } from "./modules/ramais/ramais.routes";
+import { cnab240Routes } from "./modules/cnab240/cnab240.routes";
+import { aniversariantesRoutes } from "./modules/aniversariantes/aniversariantes.routes";
+import { dashboardRoutes } from "./modules/dashboard/dashboard.routes";
+
 import { authMiddleware } from "./shared/middleware/auth.middleware";
 import { authorizeGroups } from "./shared/middleware/authorize-groups.middleware";
 import { csrfMiddleware } from "./shared/middleware/csrf.middleware";
-import { cnab240Routes } from "./modules/cnab240/cnab240.routes";
+import { apiRateLimiter } from "./shared/middleware/rate-limit.middleware";
+import { errorMiddleware } from "./shared/middleware/error.middleware";
 
 export const app = express();
 
@@ -20,7 +28,7 @@ app.use(
   cors({
     origin: env.FRONTEND_URL,
     credentials: true,
-  })
+  }),
 );
 
 app.use(express.json());
@@ -31,32 +39,60 @@ app.use("/v1", apiRateLimiter);
 
 app.use("/v1", csrfMiddleware);
 
-//autenticacao simulada enquanto o AD nao possui conexao protegida
-const authService: AdAuthenticator = {
-  async authenticate() {
-    return null;
-  },
-};
+// Serviço de autenticação corporativa via LDAPS.
+const authService = new LdapAuthService();
 
-//registrar rotas
-app.use("/v1/auth", createAuthRoutes(authService));
+// Rotas de autenticação
+app.use(
+  "/v1/auth",
+  createAuthRoutes(authService),
+);
+
+// Rotas de Ramais
 app.use(
   "/v1/ramais",
   authMiddleware,
-  authorizeGroups(["GG_INTRANET_FULL"]),
-  ramaisRoutes
+  authorizeGroups([
+    AD_GROUPS.SUPORTE,
+    AD_GROUPS.TODO_MUNDO,
+  ]),
+  ramaisRoutes,
 );
 
+// Rotas de Aniversariantes
+app.use(
+  "/v1/aniversariantes",
+  authMiddleware,
+  authorizeGroups([
+    AD_GROUPS.SUPORTE,
+    AD_GROUPS.TODO_MUNDO,
+  ]),
+  aniversariantesRoutes,
+);
+
+// Rotas de Dashboard
+app.use(
+  "/v1/dashboard",
+  authMiddleware,
+  authorizeGroups([
+    AD_GROUPS.SUPORTE,
+    AD_GROUPS.TODO_MUNDO,
+  ]),
+  dashboardRoutes,
+);
+
+// Rotas de CNAB240
 app.use(
   "/v1/cnab240",
   authMiddleware,
   authorizeGroups([
-    "GG_USERS_SUPORTE",
-    "GG_INTRANET_CNAB240",
+    AD_GROUPS.SUPORTE,
+    AD_GROUPS.CNAB240,
   ]),
-  cnab240Routes
+  cnab240Routes,
 );
 
+// Monitoramento da aplicação
 app.get("/health", (_req, res) => {
   res.status(200).json({
     status: "ok",
@@ -64,6 +100,7 @@ app.get("/health", (_req, res) => {
   });
 });
 
+// Documentação da API
 app.get("/openapi.json", (_req, res) => {
   res.json(openApiDocument);
 });
@@ -73,7 +110,8 @@ app.use(
   apiReference({
     url: "/openapi.json",
     pageTitle: "Intranet Cressem V2 - API",
-  })
+  }),
 );
 
+// Tratamento global de erros
 app.use(errorMiddleware);
