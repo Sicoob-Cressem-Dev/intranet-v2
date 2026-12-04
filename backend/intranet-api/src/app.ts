@@ -1,21 +1,16 @@
-
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { apiReference } from "@scalar/express-api-reference";
-
 import { env } from "./config/env";
 import { AD_GROUPS } from "./config/ad-groups";
 import { openApiDocument } from "./config/openapi";
-
 import { createAuthRoutes } from "./modules/auth/auth.routes";
 import { LdapAuthService } from "./modules/auth/auth.service";
-
 import { ramaisRoutes } from "./modules/ramais/ramais.routes";
 import { cnab240Routes } from "./modules/cnab240/cnab240.routes";
 import { aniversariantesRoutes } from "./modules/aniversariantes/aniversariantes.routes";
 import { dashboardRoutes } from "./modules/dashboard/dashboard.routes";
-
 import { authMiddleware } from "./shared/middleware/auth.middleware";
 import { authorizeGroups } from "./shared/middleware/authorize-groups.middleware";
 import { csrfMiddleware } from "./shared/middleware/csrf.middleware";
@@ -39,60 +34,45 @@ app.use("/v1", apiRateLimiter);
 
 app.use("/v1", csrfMiddleware);
 
-// Serviço de autenticação corporativa via LDAPS.
+//LDAPS
 const authService = new LdapAuthService();
 
-// Rotas de autenticação
-app.use(
-  "/v1/auth",
-  createAuthRoutes(authService),
-);
+//rotas de autenticacao
+app.use("/v1/auth", createAuthRoutes(authService));
 
-// Rotas de Ramais
+//rotas de ramais
 app.use(
   "/v1/ramais",
   authMiddleware,
-  authorizeGroups([
-    AD_GROUPS.SUPORTE,
-    AD_GROUPS.TODO_MUNDO,
-  ]),
+  authorizeGroups([AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO]),
   ramaisRoutes,
 );
 
-// Rotas de Aniversariantes
+//rotas de aniversariantes
 app.use(
   "/v1/aniversariantes",
   authMiddleware,
-  authorizeGroups([
-    AD_GROUPS.SUPORTE,
-    AD_GROUPS.TODO_MUNDO,
-  ]),
+  authorizeGroups([AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO]),
   aniversariantesRoutes,
 );
 
-// Rotas de Dashboard
+//rotas de dashboard
 app.use(
   "/v1/dashboard",
   authMiddleware,
-  authorizeGroups([
-    AD_GROUPS.SUPORTE,
-    AD_GROUPS.TODO_MUNDO,
-  ]),
+  authorizeGroups([AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO]),
   dashboardRoutes,
 );
 
-// Rotas de CNAB240
+//rotas de CNAB240
 app.use(
   "/v1/cnab240",
   authMiddleware,
-  authorizeGroups([
-    AD_GROUPS.SUPORTE,
-    AD_GROUPS.CNAB240,
-  ]),
+  authorizeGroups([AD_GROUPS.SUPORTE, AD_GROUPS.CNAB240]),
   cnab240Routes,
 );
 
-// Monitoramento da aplicação
+//monitoramento da aplicacao
 app.get("/health", (_req, res) => {
   res.status(200).json({
     status: "ok",
@@ -100,7 +80,7 @@ app.get("/health", (_req, res) => {
   });
 });
 
-// Documentação da API
+//documentacao da API
 app.get("/openapi.json", (_req, res) => {
   res.json(openApiDocument);
 });
@@ -113,5 +93,5 @@ app.use(
   }),
 );
 
-// Tratamento global de erros
+//tratamento global de erros
 app.use(errorMiddleware);

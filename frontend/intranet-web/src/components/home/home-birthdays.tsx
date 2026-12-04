@@ -1,15 +1,6 @@
 import Link from "next/link";
-
-import {
-  FaBirthdayCake,
-  FaPhone,
-} from "react-icons/fa";
-
-import type {
-  Birthday,
-  LoadState,
-} from "@/src/types/home.types";
-
+import { FaBirthdayCake, FaPhone } from "react-icons/fa";
+import type { Birthday, LoadState } from "@/src/types/home.types";
 import { HomeQueryState } from "./home-query-state";
 
 interface HomeBirthdaysProps {
@@ -23,22 +14,16 @@ export function HomeBirthdays({
   retry,
   canViewAll,
 }: HomeBirthdaysProps) {
-  const people =
-    state.status === "ready" ? state.data : [];
+  const people = state.status === "ready" ? state.data : [];
 
   return (
     <section className="overflow-hidden rounded-[28px] border border-third/20 bg-white shadow-[0_10px_30px_rgba(16,24,40,0.05)]">
-
       {/* Cabeçalho */}
       <div className="border-b border-[#EAECF0] bg-linear-to-br from-third/12 to-secondary/10 px-6 py-5">
         <div className="flex items-center justify-between gap-3">
-
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-third text-[#3B3B3B]">
-              <FaBirthdayCake
-                aria-hidden="true"
-                className="h-5 w-5"
-              />
+              <FaBirthdayCake aria-hidden="true" className="h-5 w-5" />
             </div>
 
             <div>
@@ -60,16 +45,12 @@ export function HomeBirthdays({
               Ver todos
             </Link>
           )}
-
         </div>
       </div>
 
       {/* Conteúdo */}
       <div className="p-6">
-        <HomeQueryState
-          status={state.status}
-          retry={retry}
-        >
+        <HomeQueryState status={state.status} retry={retry}>
           {people.length === 0 ? (
             <div
               role="status"
@@ -96,10 +77,7 @@ export function HomeBirthdays({
                   className="flex items-center gap-3 rounded-2xl border border-[#EAECF0] bg-white p-4 transition-colors hover:bg-third/5"
                 >
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-third/15 text-third">
-                    <FaBirthdayCake
-                      aria-hidden="true"
-                      className="h-5 w-5"
-                    />
+                    <FaBirthdayCake aria-hidden="true" className="h-5 w-5" />
                   </div>
 
                   <div className="min-w-0 flex-1">
@@ -115,9 +93,7 @@ export function HomeBirthdays({
                       <div className="mt-2 flex items-center gap-1.5 text-xs text-(--text-darken)">
                         <FaPhone aria-hidden="true" />
 
-                        <span>
-                          Ramal: {person.RAMAL}
-                        </span>
+                        <span>Ramal: {person.RAMAL}</span>
                       </div>
                     )}
                   </div>

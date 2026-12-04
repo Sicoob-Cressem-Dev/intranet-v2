@@ -29,7 +29,7 @@ export function AccessCard({
         {icon && (
           <span
             aria-hidden="true"
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-[#007f73] [&>svg]:size-5"
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary [&>svg]:size-5"
           >
             {icon}
           </span>
@@ -48,7 +48,7 @@ export function AccessCard({
         <span>{footer}</span>
         <ArrowRight
           aria-hidden="true"
-          className="size-4 shrink-0 text-[#007f73]"
+          className="size-4 shrink-0 text-primary"
         />
       </div>
     </Link>

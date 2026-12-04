@@ -1,21 +1,12 @@
-import type {
-  Request,
-  Response,
-  NextFunction,
-} from "express";
-
+import type { Request, Response, NextFunction } from "express";
 import { env } from "../../config/env";
 
-const SAFE_METHODS = new Set([
-  "GET",
-  "HEAD",
-  "OPTIONS",
-]);
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 export function csrfMiddleware(
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): void {
   if (SAFE_METHODS.has(req.method)) {
     next();

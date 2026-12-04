@@ -1,9 +1,5 @@
 import { hasAnyGroup } from "@/src/utils/access-control";
-
-import type {
-  MenuGroup,
-  MenuSection,
-} from "./sidebar.types";
+import type { MenuGroup, MenuSection } from "./sidebar.types";
 
 export function filterMenuGroups(
   menuGroups: readonly MenuGroup[],
@@ -34,19 +30,13 @@ export function groupMenuBySection(
     }
   }
 
-  return Array.from(
-    sections,
-    ([label, groups]) => ({
-      label,
-      groups,
-    }),
-  );
+  return Array.from(sections, ([label, groups]) => ({
+    label,
+    groups,
+  }));
 }
 
-export function isRouteActive(
-  pathname: string,
-  href: string,
-): boolean {
+export function isRouteActive(pathname: string, href: string): boolean {
   if (pathname === href) {
     return true;
   }
@@ -70,10 +60,7 @@ export function getActiveMenuHref(
         continue;
       }
 
-      if (
-        activeHref === null ||
-        item.href.length > activeHref.length
-      ) {
+      if (activeHref === null || item.href.length > activeHref.length) {
         activeHref = item.href;
       }
     }
@@ -86,20 +73,13 @@ export function getActiveGroupKeys(
   pathname: string,
   menuGroups: readonly MenuGroup[],
 ): string[] {
-  const activeHref = getActiveMenuHref(
-    pathname,
-    menuGroups,
-  );
+  const activeHref = getActiveMenuHref(pathname, menuGroups);
 
   if (!activeHref) {
     return [];
   }
 
   return menuGroups
-    .filter((group) =>
-      group.children.some(
-        (item) => item.href === activeHref,
-      ),
-    )
+    .filter((group) => group.children.some((item) => item.href === activeHref))
     .map((group) => group.key);
 }

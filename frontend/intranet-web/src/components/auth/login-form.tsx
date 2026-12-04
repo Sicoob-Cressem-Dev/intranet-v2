@@ -1,23 +1,15 @@
-
 "use client";
 
-import {
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
-
+import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import axios from "axios";
-
 import {
   IoLockClosedOutline,
   IoEyeOffOutline,
   IoEyeOutline,
   IoPersonOutline,
 } from "react-icons/io5";
-
 import { login } from "@/src/services/auth.service";
 import { Alert } from "@/src/components/ui/alert";
 
@@ -63,36 +55,30 @@ function getLoginError(error: unknown): string {
 export function LoginForm() {
   const router = useRouter();
 
-  const usernameRef =
-    useRef<HTMLInputElement>(null);
+  const usernameRef = useRef<HTMLInputElement>(null);
 
-  const passwordRef =
-    useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   const submittingRef = useRef(false);
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
-  const [isPasswordVisible, setPasswordVisible] =
-    useState(false);
+  const [isPasswordVisible, setPasswordVisible] = useState(false);
 
   const [loading, setLoading] = useState(false);
 
-  const [errors, setErrors] =
-    useState<LoginErrors>({});
+  const [errors, setErrors] = useState<LoginErrors>({});
 
   function validateForm(): boolean {
     const newErrors: LoginErrors = {};
 
     if (!username.trim()) {
-      newErrors.username =
-        "O usuário é obrigatório.";
+      newErrors.username = "O usuário é obrigatório.";
     }
 
     if (!password) {
-      newErrors.password =
-        "A senha é obrigatória.";
+      newErrors.password = "A senha é obrigatória.";
     }
 
     setErrors(newErrors);
@@ -106,9 +92,7 @@ export function LoginForm() {
     return Object.keys(newErrors).length === 0;
   }
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (submittingRef.current) {
@@ -160,8 +144,7 @@ export function LoginForm() {
           </h1>
 
           <p className="mt-3 text-base text-gray-600">
-            Acesse com seu usuário e senha
-            corporativos.
+            Acesse com seu usuário e senha corporativos.
           </p>
         </div>
 
@@ -182,10 +165,7 @@ export function LoginForm() {
           </div>
 
           <div>
-            <label
-              htmlFor="username"
-              className="sr-only"
-            >
+            <label htmlFor="username" className="sr-only">
               Usuário
             </label>
 
@@ -214,13 +194,9 @@ export function LoginForm() {
                     general: undefined,
                   }));
                 }}
-                aria-invalid={Boolean(
-                  errors.username,
-                )}
+                aria-invalid={Boolean(errors.username)}
                 aria-describedby={
-                  errors.username
-                    ? "username-error"
-                    : undefined
+                  errors.username ? "username-error" : undefined
                 }
                 className={`h-12 w-full rounded-lg border-2 bg-gray-50 pl-12 pr-4 text-gray-900 outline-none transition ${
                   errors.username
@@ -243,10 +219,7 @@ export function LoginForm() {
           </div>
 
           <div>
-            <label
-              htmlFor="password"
-              className="sr-only"
-            >
+            <label htmlFor="password" className="sr-only">
               Senha
             </label>
 
@@ -260,11 +233,7 @@ export function LoginForm() {
                 ref={passwordRef}
                 id="password"
                 name="password"
-                type={
-                  isPasswordVisible
-                    ? "text"
-                    : "password"
-                }
+                type={isPasswordVisible ? "text" : "password"}
                 placeholder="Senha"
                 autoComplete="current-password"
                 value={password}
@@ -277,13 +246,9 @@ export function LoginForm() {
                     general: undefined,
                   }));
                 }}
-                aria-invalid={Boolean(
-                  errors.password,
-                )}
+                aria-invalid={Boolean(errors.password)}
                 aria-describedby={
-                  errors.password
-                    ? "password-error"
-                    : undefined
+                  errors.password ? "password-error" : undefined
                 }
                 className={`h-12 w-full rounded-lg border-2 bg-gray-50 pl-12 pr-12 text-gray-900 outline-none transition ${
                   errors.password
@@ -297,28 +262,16 @@ export function LoginForm() {
               <button
                 type="button"
                 aria-label={
-                  isPasswordVisible
-                    ? "Ocultar senha"
-                    : "Mostrar senha"
+                  isPasswordVisible ? "Ocultar senha" : "Mostrar senha"
                 }
-                onClick={() =>
-                  setPasswordVisible(
-                    (previous) => !previous,
-                  )
-                }
+                onClick={() => setPasswordVisible((previous) => !previous)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 disabled={loading}
               >
                 {isPasswordVisible ? (
-                  <IoEyeOutline
-                    className="h-5 w-5"
-                    aria-hidden="true"
-                  />
+                  <IoEyeOutline className="h-5 w-5" aria-hidden="true" />
                 ) : (
-                  <IoEyeOffOutline
-                    className="h-5 w-5"
-                    aria-hidden="true"
-                  />
+                  <IoEyeOffOutline className="h-5 w-5" aria-hidden="true" />
                 )}
               </button>
             </div>
@@ -333,11 +286,7 @@ export function LoginForm() {
             )}
           </div>
 
-          {errors.general && (
-            <Alert variant="error">
-              {errors.general}
-            </Alert>
-          )}
+          {errors.general && <Alert variant="error">{errors.general}</Alert>}
 
           <button
             type="submit"

@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import type { IconType } from "react-icons";
 
@@ -38,9 +37,7 @@ export function SidebarItem({
       ? "bg-[#0A6DFF1A] text-white"
       : "text-slate-300 hover:bg-white/5 hover:text-white",
 
-    active && primary
-      ? "shadow-[inset_0_0_0_1px_rgba(10,109,255,0.35)]"
-      : "",
+    active && primary ? "shadow-[inset_0_0_0_1px_rgba(10,109,255,0.35)]" : "",
 
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400",
 
@@ -50,28 +47,19 @@ export function SidebarItem({
   const content = (
     <>
       {Icon ? (
-        <Icon
-          className="shrink-0 text-[20px]"
-          aria-hidden="true"
-        />
+        <Icon className="shrink-0 text-[20px]" aria-hidden="true" />
       ) : (
         <span
           aria-hidden="true"
           className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-            active
-              ? "bg-cyan-400"
-              : "bg-slate-400/70"
+            active ? "bg-cyan-400" : "bg-slate-400/70"
           }`}
         />
       )}
 
       {(!primary || isOpen) && (
         <span
-          className={
-            primary
-              ? "flex-1 text-left font-medium"
-              : "leading-5"
-          }
+          className={primary ? "flex-1 text-left font-medium" : "leading-5"}
         >
           {label}
         </span>

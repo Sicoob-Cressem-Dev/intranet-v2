@@ -7,6 +7,7 @@ const variants = {
   danger: "bg-red-50 text-red-700",
   info: "bg-blue-50 text-blue-700",
 };
+
 export function Badge({
   children,
   variant = "neutral",

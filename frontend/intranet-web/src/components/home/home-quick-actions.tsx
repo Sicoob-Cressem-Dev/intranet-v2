@@ -1,29 +1,13 @@
 import Link from "next/link";
+import { FaBolt, FaArrowRight } from "react-icons/fa";
+import { getQuickActions } from "@/src/config/home.config";
+import { EmptyState } from "@/src/components/ui/empty-state";
 
-import {
-  FaBolt,
-  FaArrowRight,
-} from "react-icons/fa";
-
-import {
-  getQuickActions,
-} from "@/src/config/home.config";
-
-import {
-  EmptyState,
-} from "@/src/components/ui/empty-state";
-
-export function HomeQuickActions({
-  groups,
-}: {
-  groups: string[];
-}) {
+export function HomeQuickActions({ groups }: { groups: string[] }) {
   const actions = getQuickActions(groups);
 
   return (
     <section className="overflow-hidden rounded-3xl border border-primary/10 bg-white shadow-sm">
-
-      {/* Cabeçalho */}
       <div className="flex items-center gap-3 border-b border-gray-100 px-6 py-5">
         <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-white">
           <FaBolt size={20} />
@@ -40,7 +24,6 @@ export function HomeQuickActions({
         </div>
       </div>
 
-      {/* Cards */}
       <div className="p-6">
         {actions.length > 0 ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -72,7 +55,6 @@ export function HomeQuickActions({
 
                 <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-primary">
                   Abrir
-
                   <FaArrowRight
                     size={12}
                     className="transition-transform group-hover:translate-x-1"

@@ -29,11 +29,17 @@ export const aniversariantesRepository = {
         AND TO_CHAR(FS.DT_NASCIMENTO, 'DDMM') = TO_CHAR(SYSDATE, 'DDMM')
       ORDER BY FS.NM_FUNCIONARIO
     `;
+
     const connection = await oracledb.getConnection();
+
     try {
-      const result = await connection.execute<AniversarianteRow>(sql, {}, {
-        outFormat: oracledb.OUT_FORMAT_OBJECT,
-      });
+      const result = await connection.execute<AniversarianteRow>(
+        sql,
+        {},
+        {
+          outFormat: oracledb.OUT_FORMAT_OBJECT,
+        },
+      );
       return result.rows ?? [];
     } finally {
       await connection.close();
@@ -50,11 +56,17 @@ export const aniversariantesRepository = {
         AND TO_NUMBER(TO_CHAR(FS.DT_NASCIMENTO, 'MM')) = :mes
       ORDER BY DIA, NOME
     `;
+
     const connection = await oracledb.getConnection();
+
     try {
-      const result = await connection.execute<AniversarianteMesRow>(sql, { mes }, {
-        outFormat: oracledb.OUT_FORMAT_OBJECT,
-      });
+      const result = await connection.execute<AniversarianteMesRow>(
+        sql,
+        { mes },
+        {
+          outFormat: oracledb.OUT_FORMAT_OBJECT,
+        },
+      );
       return result.rows ?? [];
     } finally {
       await connection.close();

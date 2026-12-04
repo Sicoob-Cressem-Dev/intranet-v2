@@ -1,16 +1,6 @@
-
-import {
-  describe,
-  it,
-  expect,
-  vi,
-  beforeEach,
-  afterAll,
-} from "vitest";
-
+import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
-
 import { app } from "../../app";
 import { AD_GROUPS } from "../../config/ad-groups";
 import { ramaisRepository } from "./ramais.repository";
@@ -25,8 +15,7 @@ const listarMock = vi.mocked(ramaisRepository.listar);
 
 const jwtSecretOriginal = process.env.JWT_SECRET;
 
-const jwtSecretTeste =
-  "segredo-exclusivo-para-testes-de-ramais-123456789";
+const jwtSecretTeste = "segredo-exclusivo-para-testes-de-ramais-123456789";
 
 function cookieDeTeste(grupos: string[]): string {
   const token = jwt.sign(
@@ -65,18 +54,13 @@ describe("GET /v1/ramais", () => {
   });
 
   it("deve retornar 401 quando o usuário não estiver autenticado", async () => {
-    const response = await request(app)
-      .get("/v1/ramais");
+    const response = await request(app).get("/v1/ramais");
 
     expect(response.status).toBe(401);
     expect(listarMock).not.toHaveBeenCalled();
   });
 
-  it.each([
-    [AD_GROUPS.CNAB240],
-    ["GRUPO_SEM_PERMISSAO"],
-    [],
-  ])(
+  it.each([[AD_GROUPS.CNAB240], ["GRUPO_SEM_PERMISSAO"], []])(
     "deve retornar 403 para grupos não autorizados: %j",
     async (...grupos) => {
       const response = await request(app)
@@ -88,10 +72,7 @@ describe("GET /v1/ramais", () => {
     },
   );
 
-  it.each([
-    AD_GROUPS.SUPORTE,
-    AD_GROUPS.TODO_MUNDO,
-  ])(
+  it.each([AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO])(
     "deve permitir acesso ao grupo %s",
     async (grupo) => {
       listarMock.mockResolvedValue([]);
@@ -111,13 +92,7 @@ describe("GET /v1/ramais", () => {
 
     const response = await request(app)
       .get("/v1/ramais")
-      .set(
-        "Cookie",
-        cookieDeTeste([
-          AD_GROUPS.SUPORTE,
-          AD_GROUPS.TODO_MUNDO,
-        ]),
-      );
+      .set("Cookie", cookieDeTeste([AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO]));
 
     expect(response.status).toBe(200);
     expect(listarMock).toHaveBeenCalledTimes(1);
@@ -139,10 +114,7 @@ describe("GET /v1/ramais", () => {
 
     const response = await request(app)
       .get("/v1/ramais")
-      .set(
-        "Cookie",
-        cookieDeTeste([AD_GROUPS.TODO_MUNDO]),
-      );
+      .set("Cookie", cookieDeTeste([AD_GROUPS.TODO_MUNDO]));
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ data: ramais });
@@ -153,10 +125,7 @@ describe("GET /v1/ramais", () => {
 
     const response = await request(app)
       .get("/v1/ramais")
-      .set(
-        "Cookie",
-        cookieDeTeste([AD_GROUPS.TODO_MUNDO]),
-      )
+      .set("Cookie", cookieDeTeste([AD_GROUPS.TODO_MUNDO]))
       .query({ nome: "ana" });
 
     expect(response.status).toBe(200);
@@ -173,10 +142,7 @@ describe("GET /v1/ramais", () => {
 
     const response = await request(app)
       .get("/v1/ramais")
-      .set(
-        "Cookie",
-        cookieDeTeste([AD_GROUPS.TODO_MUNDO]),
-      )
+      .set("Cookie", cookieDeTeste([AD_GROUPS.TODO_MUNDO]))
       .query({
         sortBy: "nome",
         sortOrder: "desc",
@@ -195,37 +161,25 @@ describe("GET /v1/ramais", () => {
   it("deve rejeitar um campo de ordenação inválido", async () => {
     const response = await request(app)
       .get("/v1/ramais")
-      .set(
-        "Cookie",
-        cookieDeTeste([AD_GROUPS.TODO_MUNDO]),
-      )
+      .set("Cookie", cookieDeTeste([AD_GROUPS.TODO_MUNDO]))
       .query({ sortBy: "invalido" });
 
     expect(response.status).toBe(400);
 
-    expect(response.body.error).toBe(
-      "Parâmetros de consulta inválidos.",
-    );
+    expect(response.body.error).toBe("Parâmetros de consulta inválidos.");
 
     expect(listarMock).not.toHaveBeenCalled();
   });
 
   it("deve retornar 500 quando a consulta falhar", async () => {
-    listarMock.mockRejectedValue(
-      new Error("Falha simulada"),
-    );
+    listarMock.mockRejectedValue(new Error("Falha simulada"));
 
     const response = await request(app)
       .get("/v1/ramais")
-      .set(
-        "Cookie",
-        cookieDeTeste([AD_GROUPS.TODO_MUNDO]),
-      );
+      .set("Cookie", cookieDeTeste([AD_GROUPS.TODO_MUNDO]));
 
     expect(response.status).toBe(500);
 
-    expect(response.body.error).toBe(
-      "Falha ao listar ramais.",
-    );
+    expect(response.body.error).toBe("Falha ao listar ramais.");
   });
 });

@@ -1,4 +1,3 @@
-
 import {
   FaHome,
   FaCashRegister,
@@ -20,26 +19,14 @@ import {
   FaUmbrellaBeach,
   FaLaptop,
 } from "react-icons/fa";
-
 import { AD_GROUPS } from "./ad-groups";
+import type { MenuGroup } from "@/src/components/layout/sidebar/sidebar.types";
 
-import type {
-  MenuGroup,
-} from "@/src/components/layout/sidebar/sidebar.types";
+const GENERAL_ACCESS = [AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO] as const;
 
-const GENERAL_ACCESS = [
-  AD_GROUPS.SUPORTE,
-  AD_GROUPS.TODO_MUNDO,
-] as const;
+const SUPPORT_ACCESS = [AD_GROUPS.SUPORTE] as const;
 
-const SUPPORT_ACCESS = [
-  AD_GROUPS.SUPORTE,
-] as const;
-
-const HR_ACCESS = [
-  AD_GROUPS.SUPORTE,
-  AD_GROUPS.RH_INTRANET,
-] as const;
+const HR_ACCESS = [AD_GROUPS.SUPORTE, AD_GROUPS.RH_INTRANET] as const;
 
 const FINANCIAL_ACCESS = [
   AD_GROUPS.SUPORTE,
@@ -96,10 +83,7 @@ export const NAVIGATION_CONFIG = [
       {
         label: "Alteração de Cheque Especial",
         href: "/auth/cheque_especial",
-        allowedGroups: [
-          AD_GROUPS.SUPORTE,
-          AD_GROUPS.CHEQUE_ESPECIAL,
-        ],
+        allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.CHEQUE_ESPECIAL],
       },
       {
         label: "Análise de Limite",
@@ -109,18 +93,12 @@ export const NAVIGATION_CONFIG = [
       {
         label: "Consulta de Análise de Limite",
         href: "/auth/consulta_analise_limite",
-        allowedGroups: [
-          AD_GROUPS.SUPORTE,
-          AD_GROUPS.CONSULTA_ANALISE_LIMITE,
-        ],
+        allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.CONSULTA_ANALISE_LIMITE],
       },
       {
         label: "Solicitação de Crédito",
         href: "/auth/auditoria",
-        allowedGroups: [
-          AD_GROUPS.SUPORTE,
-          AD_GROUPS.SOLICITACAO_CREDITO,
-        ],
+        allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.SOLICITACAO_CREDITO],
       },
     ],
   },
@@ -161,10 +139,7 @@ export const NAVIGATION_CONFIG = [
       {
         label: "Docusign",
         href: "/auth/docusign",
-        allowedGroups: [
-          AD_GROUPS.SUPORTE,
-          AD_GROUPS.DOCUSIGN,
-        ],
+        allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.DOCUSIGN],
       },
       {
         label: "Gerador Assinatura Email",
@@ -187,18 +162,12 @@ export const NAVIGATION_CONFIG = [
       {
         label: "Cadastro de Empresa Conveniada",
         href: "/auth/cadastro_contrato",
-        allowedGroups: [
-          AD_GROUPS.SUPORTE,
-          AD_GROUPS.CADASTRO_CONVENIADA,
-        ],
+        allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.CADASTRO_CONVENIADA],
       },
       {
         label: "Gerenciador de Empresa Conveniada",
         href: "/auth/consulta_contratos",
-        allowedGroups: [
-          AD_GROUPS.SUPORTE,
-          AD_GROUPS.CADASTRO_CONVENIADA,
-        ],
+        allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.CADASTRO_CONVENIADA],
       },
     ],
   },
@@ -229,26 +198,17 @@ export const NAVIGATION_CONFIG = [
       {
         label: "Meta PA",
         href: "/auth/producao_meta_cooperativa_pa",
-        allowedGroups: [
-          AD_GROUPS.SUPORTE,
-          AD_GROUPS.META_PA,
-        ],
+        allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.META_PA],
       },
       {
         label: "Meta por Funcionário",
         href: "/auth/producao_meta_funcionario",
-        allowedGroups: [
-          AD_GROUPS.SUPORTE,
-          AD_GROUPS.META_PA,
-        ],
+        allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.META_PA],
       },
       {
         label: "Monitor Atendimento Blip",
         href: "/auth/monitor_atendimento_blip",
-        allowedGroups: [
-          AD_GROUPS.SUPORTE,
-          AD_GROUPS.GERENCIA_DIRETORIA,
-        ],
+        allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.GERENCIA_DIRETORIA],
       },
     ],
   },
@@ -261,10 +221,7 @@ export const NAVIGATION_CONFIG = [
       {
         label: "PopUp",
         href: "/auth/popup_aviso",
-        allowedGroups: [
-          AD_GROUPS.SUPORTE,
-          AD_GROUPS.NOTIFICACAO,
-        ],
+        allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.NOTIFICACAO],
       },
     ],
   },
@@ -277,18 +234,12 @@ export const NAVIGATION_CONFIG = [
       {
         label: "Ficha de Desimpedimento",
         href: "/auth/ficha_desimpedimento",
-        allowedGroups: [
-          AD_GROUPS.SUPORTE,
-          AD_GROUPS.DESIMPEDIMENTO,
-        ],
+        allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.DESIMPEDIMENTO],
       },
       {
         label: "Migração de Contrato",
         href: "/auth/migracao_contrato",
-        allowedGroups: [
-          AD_GROUPS.SUPORTE,
-          AD_GROUPS.MIGRACAO_CONTRATO,
-        ],
+        allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.MIGRACAO_CONTRATO],
       },
     ],
   },
@@ -301,10 +252,7 @@ export const NAVIGATION_CONFIG = [
       {
         label: "Cadastro",
         href: "/auth/convenio_odontologico",
-        allowedGroups: [
-          AD_GROUPS.CONVENIO_ODONTOLOGICO,
-          AD_GROUPS.SUPORTE,
-        ],
+        allowedGroups: [AD_GROUPS.CONVENIO_ODONTOLOGICO, AD_GROUPS.SUPORTE],
       },
       {
         label: "Exceções",

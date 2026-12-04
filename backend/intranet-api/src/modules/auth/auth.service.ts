@@ -1,20 +1,11 @@
-import {
-  Client,
-  InvalidCredentialsError,
-} from "ldapts";
-
+import { Client, InvalidCredentialsError } from "ldapts";
 import type { AuthUser } from "./auth.types";
 
 export interface AdAuthenticator {
-  authenticate(
-    username: string,
-    password: string
-  ): Promise<AuthUser | null>;
+  authenticate(username: string, password: string): Promise<AuthUser | null>;
 }
 
-function getAttribute(
-  value: unknown
-): string {
+function getAttribute(value: unknown): string {
   if (Array.isArray(value)) {
     return String(value[0] ?? "");
   }
@@ -39,22 +30,18 @@ function escapeLdapFilter(value: string): string {
 export class LdapAuthService implements AdAuthenticator {
   async authenticate(
     username: string,
-    password: string
+    password: string,
   ): Promise<AuthUser | null> {
     const ldapUrl = process.env.LDAP_URL;
     const baseDn = process.env.LDAP_BASE_DN;
     const domain = process.env.LDAP_DOMAIN;
 
     if (!ldapUrl || !baseDn || !domain) {
-      throw new Error(
-        "Configurações LDAP não definidas."
-      );
+      throw new Error("Configurações LDAP não definidas.");
     }
 
     if (!ldapUrl.startsWith("ldaps://")) {
-      throw new Error(
-        "Autenticação LDAP exige conexão protegida."
-      );
+      throw new Error("Autenticação LDAP exige conexão protegida.");
     }
 
     const login = username.trim();
@@ -70,30 +57,24 @@ export class LdapAuthService implements AdAuthenticator {
     });
 
     try {
-      await client.bind(
-        `${login}${domain}`,
-        password
-      );
+      await client.bind(`${login}${domain}`, password);
 
-      const { searchEntries } = await client.search(
-        baseDn,
-        {
-          scope: "sub",
-          filter:
-            `(&(objectClass=user)` +
-            `(sAMAccountName=${escapeLdapFilter(login)}))`,
-          attributes: [
-            "displayName",
-            "name",
-            "memberOf",
-            "sAMAccountName",
-            "department",
-            "physicalDeliveryOfficeName",
-            "mail",
-            "telephoneNumber",
-          ],
-        }
-      );
+      const { searchEntries } = await client.search(baseDn, {
+        scope: "sub",
+        filter:
+          `(&(objectClass=user)` +
+          `(sAMAccountName=${escapeLdapFilter(login)}))`,
+        attributes: [
+          "displayName",
+          "name",
+          "memberOf",
+          "sAMAccountName",
+          "department",
+          "physicalDeliveryOfficeName",
+          "mail",
+          "telephoneNumber",
+        ],
+      });
 
       if (!searchEntries.length) {
         return null;
@@ -108,34 +89,29 @@ export class LdapAuthService implements AdAuthenticator {
         : [];
 
       const grupos = memberOf.map((dn) => {
-        return String(dn)
-          .split(",")[0]
-          .replace(/^CN=/i, "");
+        return String(dn).split(",")[0].replace(/^CN=/i, "");
       });
 
       return {
         username: login,
         nome_completo:
-          getAttribute(user.displayName) ||
-          getAttribute(user.name) ||
-          login,
+          getAttribute(user.displayName) || getAttribute(user.name) || login,
         department: getAttribute(user.department),
-        physicalDeliveryOfficeName:
-          getAttribute(
-            user.physicalDeliveryOfficeName
-          ),
+        physicalDeliveryOfficeName: getAttribute(
+          user.physicalDeliveryOfficeName,
+        ),
         email: getAttribute(user.mail),
         ramal: getAttribute(user.telephoneNumber),
         grupos,
       };
     } catch (error: unknown) {
-  if (error instanceof InvalidCredentialsError) {
-    return null;
-  }
+      if (error instanceof InvalidCredentialsError) {
+        return null;
+      }
 
-  throw error;
-} finally {
-  await client.unbind().catch(() => undefined);
-}
+      throw error;
+    } finally {
+      await client.unbind().catch(() => undefined);
+    }
   }
 }

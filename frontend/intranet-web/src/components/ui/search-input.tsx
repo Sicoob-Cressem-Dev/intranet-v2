@@ -30,7 +30,7 @@ export function SearchInput({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         disabled={disabled}
-        className="h-11 w-full rounded-2xl border border-slate-200 bg-white py-2 pl-11 pr-4 text-sm outline-none transition focus:border-[#00AE9D] focus:ring-4 focus:ring-[#00AE9D]/10 disabled:opacity-60"
+        className="h-11 w-full rounded-2xl border border-slate-200 bg-white py-2 pl-11 pr-4 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-[#00AE9D]/10 disabled:opacity-60"
       />
     </div>
   );

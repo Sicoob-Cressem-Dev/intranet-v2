@@ -1,27 +1,9 @@
 import Link from "next/link";
-
-import {
-  FaStar,
-  FaMapSigns,
-  FaArrowRight,
-} from "react-icons/fa";
-
-import {
-  EmptyState,
-} from "@/src/components/ui/empty-state";
-
-import {
-  getFrequentScreens,
-} from "@/src/utils/navigation.utils";
-
-import type {
-  FrequentPage,
-} from "@/src/types/navigation.types";
-
-import type {
-  LoadState,
-} from "@/src/types/home.types";
-
+import { FaStar, FaMapSigns, FaArrowRight } from "react-icons/fa";
+import { EmptyState } from "@/src/components/ui/empty-state";
+import { getFrequentScreens } from "@/src/utils/navigation.utils";
+import type { FrequentPage } from "@/src/types/navigation.types";
+import type { LoadState } from "@/src/types/home.types";
 import { HomeQueryState } from "./home-query-state";
 
 interface HomeFrequentAccessProps {
@@ -36,13 +18,10 @@ export function HomeFrequentAccess({
   retry,
 }: HomeFrequentAccessProps) {
   const screens =
-    state.status === "ready"
-      ? getFrequentScreens(state.data, groups)
-      : [];
+    state.status === "ready" ? getFrequentScreens(state.data, groups) : [];
 
   return (
     <section className="overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm">
-
       {/* Cabeçalho */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-6 py-5">
         <div className="flex items-center gap-3">
@@ -56,8 +35,8 @@ export function HomeFrequentAccess({
             </h2>
 
             <p className="mt-1 text-sm text-gray-600">
-              Atalhos organizados automaticamente conforme
-              as páginas que você mais utiliza.
+              Atalhos organizados automaticamente conforme as páginas que você
+              mais utiliza.
             </p>
           </div>
         </div>
@@ -69,10 +48,7 @@ export function HomeFrequentAccess({
 
       {/* Cards */}
       <div className="p-6">
-        <HomeQueryState
-          status={state.status}
-          retry={retry}
-        >
+        <HomeQueryState status={state.status} retry={retry}>
           {screens.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {screens.map((screen) => (
@@ -106,7 +82,6 @@ export function HomeFrequentAccess({
 
                   <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-fourth">
                     Abrir
-
                     <FaArrowRight
                       size={12}
                       className="transition-transform group-hover:translate-x-1"

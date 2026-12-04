@@ -7,53 +7,134 @@ import { AD_GROUPS } from "../../config/ad-groups";
 import type { AuthenticatedRequest } from "../../shared/middleware/auth.middleware";
 import { AppError } from "../../shared/errors/app-error";
 import { limitar } from "./dashboard.service";
-vi.mock("./dashboard.repository", () => ({ dashboardRepository: {
-  listarSemana: vi.fn(), listarPaginas: vi.fn(), registrarPagina: vi.fn(), registrarSessao: vi.fn(),
-} }));
+
+vi.mock("./dashboard.repository", () => ({
+  dashboardRepository: {
+    listarSemana: vi.fn(),
+    listarPaginas: vi.fn(),
+    registrarPagina: vi.fn(),
+    registrarSessao: vi.fn(),
+  },
+}));
+
 const app = express();
+
 app.use(express.json());
-// Identidade simulada apenas neste aplicativo de testes; não é montado em produção.
+
 app.use((req: AuthenticatedRequest, _res, next) => {
-  if (req.get("x-test-user")) req.user = { sub: "teste", nome_completo: "Pessoa Teste", department: "TI", physicalDeliveryOfficeName: "", email: "", ramal: "", grupos: [req.get("x-test-group") ?? AD_GROUPS.TODO_MUNDO] };
+  if (req.get("x-test-user"))
+    req.user = {
+      sub: "teste",
+      nome_completo: "Pessoa Teste",
+      department: "TI",
+      physicalDeliveryOfficeName: "",
+      email: "",
+      ramal: "",
+      grupos: [req.get("x-test-group") ?? AD_GROUPS.TODO_MUNDO],
+    };
   next();
 });
+
 app.use("/v1/dashboard", dashboardRoutes);
-app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  res.status(err instanceof AppError ? err.statusCode : 500).json({ error: err instanceof AppError ? err.message : "Erro interno" });
-});
+
+app.use(
+  (
+    err: unknown,
+    _req: express.Request,
+    res: express.Response,
+    _next: express.NextFunction,
+  ) => {
+    res
+      .status(err instanceof AppError ? err.statusCode : 500)
+      .json({ error: err instanceof AppError ? err.message : "Erro interno" });
+  },
+);
+
 const base = "/v1/dashboard";
+
 describe("Dashboard", () => {
   beforeEach(() => vi.resetAllMocks());
+
   it("rejeita consulta sem usuário", async () => {
     expect((await request(app).get(`${base}/acessos`)).status).toBe(401);
   });
+
   it("retorna gráfico", async () => {
-    vi.mocked(dashboardRepository.listarSemana).mockResolvedValue([{ DIA: "SEG", ACESSOS: 2 }]);
-    const res = await request(app).get(`${base}/acessos`).set("x-test-user", "1");
+    vi.mocked(dashboardRepository.listarSemana).mockResolvedValue([
+      { DIA: "SEG", ACESSOS: 2 },
+    ]);
+    const res = await request(app)
+      .get(`${base}/acessos`)
+      .set("x-test-user", "1");
     expect(res.body).toEqual([{ DIA: "SEG", ACESSOS: 2 }]);
   });
+
   it("restringe consulta de atalhos à identidade e páginas permitidas", async () => {
     vi.mocked(dashboardRepository.listarPaginas).mockResolvedValue([]);
-    const res = await request(app).get(`${base}/paginas/mais-acessadas?limit=6`).set("x-test-user", "1");
+    const res = await request(app)
+      .get(`${base}/paginas/mais-acessadas?limit=6`)
+      .set("x-test-user", "1");
     expect(res.status).toBe(200);
-    expect(dashboardRepository.listarPaginas).toHaveBeenCalledWith("teste", ["/auth/ramais"], 6);
+    expect(dashboardRepository.listarPaginas).toHaveBeenCalledWith(
+      "teste",
+      ["/auth/ramais"],
+      6,
+    );
   });
-  it.each(["0", "13", "abc", "1.5"])("rejeita limite %s", async limit => {
-    expect((await request(app).get(`${base}/paginas/mais-acessadas?limit=${limit}`).set("x-test-user", "1")).status).toBe(400);
+
+  it.each(["0", "13", "abc", "1.5"])("rejeita limite %s", async (limit) => {
+    expect(
+      (
+        await request(app)
+          .get(`${base}/paginas/mais-acessadas?limit=${limit}`)
+          .set("x-test-user", "1")
+      ).status,
+    ).toBe(400);
   });
+
   it("ignora Home", async () => {
-    expect((await request(app).post(`${base}/paginas/acesso`).set("x-test-user", "1").send({ pagina: "/auth/home" })).status).toBe(204);
+    expect(
+      (
+        await request(app)
+          .post(`${base}/paginas/acesso`)
+          .set("x-test-user", "1")
+          .send({ pagina: "/auth/home" })
+      ).status,
+    ).toBe(204);
   });
+
   it("rejeita página sem permissão", async () => {
-    expect((await request(app).post(`${base}/paginas/acesso`).set("x-test-user", "1").set("x-test-group", "OUTRO").send({ pagina: "/auth/ramais" })).status).toBe(403);
+    expect(
+      (
+        await request(app)
+          .post(`${base}/paginas/acesso`)
+          .set("x-test-user", "1")
+          .set("x-test-group", "OUTRO")
+          .send({ pagina: "/auth/ramais" })
+      ).status,
+    ).toBe(403);
   });
+
   it("não grava em testes", async () => {
-    const res = await request(app).post(`${base}/paginas/acesso`).set("x-test-user", "1").send({ pagina: "/auth/ramais" });
+    const res = await request(app)
+      .post(`${base}/paginas/acesso`)
+      .set("x-test-user", "1")
+      .send({ pagina: "/auth/ramais" });
     expect(res.body.registrado).toBe(false);
     expect(dashboardRepository.registrarPagina).not.toHaveBeenCalled();
   });
+
   it("rejeita parâmetros na página", async () => {
-    expect((await request(app).post(`${base}/paginas/acesso`).set("x-test-user", "1").send({ pagina: "/auth/ramais?cpf=123" })).status).toBe(400);
+    expect(
+      (
+        await request(app)
+          .post(`${base}/paginas/acesso`)
+          .set("x-test-user", "1")
+          .send({ pagina: "/auth/ramais?cpf=123" })
+      ).status,
+    ).toBe(400);
   });
-  it("limita texto sem cortar Unicode", () => expect(limitar("áé", 3)).toBe("á"));
+
+  it("limita texto sem cortar Unicode", () =>
+    expect(limitar("áé", 3)).toBe("á"));
 });

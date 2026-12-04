@@ -28,7 +28,7 @@ export function SummaryCard({
           )}
         </div>
         {icon && (
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#00AE9D]/10 text-[#007f73]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#00AE9D]/10 text-primary">
             {icon}
           </div>
         )}

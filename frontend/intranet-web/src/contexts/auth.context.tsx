@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -10,18 +9,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
 import axios from "axios";
-
-import {
-  getMe,
-  logout,
-} from "@/src/services/auth.service";
-
-import {
-  subscribeToUnauthorized,
-} from "@/src/services/api.service";
-
+import { getMe, logout } from "@/src/services/auth.service";
+import { subscribeToUnauthorized } from "@/src/services/api.service";
 import type { AuthUser } from "@/src/types/auth.types";
 
 const SESSION_CHECK_INTERVAL_MS = 60_000;
@@ -50,23 +40,16 @@ interface SessionRequest {
   promise: Promise<void>;
 }
 
-export const AuthContext =
-  createContext<AuthContextValue | null>(null);
+export const AuthContext = createContext<AuthContextValue | null>(null);
 
 function isUnauthorized(error: unknown): boolean {
-  return (
-    axios.isAxiosError(error) &&
-    error.response?.status === 401
-  );
+  return axios.isAxiosError(error) && error.response?.status === 401;
 }
 
-export function AuthProvider({
-  children,
-}: AuthProviderProps) {
+export function AuthProvider({ children }: AuthProviderProps) {
   const [me, setMe] = useState<AuthUser | null>(null);
 
-  const [status, setStatus] =
-    useState<AuthStatus>("loading");
+  const [status, setStatus] = useState<AuthStatus>("loading");
 
   const requestRef = useRef<SessionRequest | null>(null);
 
@@ -77,9 +60,7 @@ export function AuthProvider({
   const logoutFailedRef = useRef(false);
 
   const clearSession = useCallback(
-    (
-      nextStatus: Exclude<AuthStatus, "authenticated">,
-    ) => {
+    (nextStatus: Exclude<AuthStatus, "authenticated">) => {
       setMe(null);
       setStatus(nextStatus);
     },
@@ -146,7 +127,6 @@ export function AuthProvider({
 
     if (logoutFailedRef.current) {
       return signOut().catch(() => {
-        // O estado de erro já foi tratado pelo signOut.
       });
     }
 
@@ -190,9 +170,7 @@ export function AuthProvider({
         clearSession("error");
       })
       .finally(() => {
-        if (
-          requestRef.current?.controller === controller
-        ) {
+        if (requestRef.current?.controller === controller) {
           requestRef.current = null;
         }
       });
@@ -203,24 +181,15 @@ export function AuthProvider({
     };
 
     return promise;
-  }, [
-    clearSession,
-    invalidateSession,
-    signOut,
-  ]);
+  }, [clearSession, invalidateSession, signOut]);
 
   useEffect(() => {
-    const unsubscribe = subscribeToUnauthorized(
-      invalidateSession,
-    );
+    const unsubscribe = subscribeToUnauthorized(invalidateSession);
 
     void refreshSession();
 
     const intervalId = window.setInterval(() => {
-      if (
-        document.visibilityState === "visible" &&
-        !logoutFailedRef.current
-      ) {
+      if (document.visibilityState === "visible" && !logoutFailedRef.current) {
         void refreshSession();
       }
     }, SESSION_CHECK_INTERVAL_MS);
@@ -232,46 +201,27 @@ export function AuthProvider({
     }
 
     function handleVisibilityChange() {
-      if (
-        document.visibilityState === "visible" &&
-        !logoutFailedRef.current
-      ) {
+      if (document.visibilityState === "visible" && !logoutFailedRef.current) {
         void refreshSession();
       }
     }
 
-    window.addEventListener(
-      "focus",
-      handleFocus,
-    );
+    window.addEventListener("focus", handleFocus);
 
-    document.addEventListener(
-      "visibilitychange",
-      handleVisibilityChange,
-    );
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       unsubscribe();
 
       window.clearInterval(intervalId);
 
-      window.removeEventListener(
-        "focus",
-        handleFocus,
-      );
+      window.removeEventListener("focus", handleFocus);
 
-      document.removeEventListener(
-        "visibilitychange",
-        handleVisibilityChange,
-      );
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
 
       cancelSessionRequest();
     };
-  }, [
-    refreshSession,
-    invalidateSession,
-    cancelSessionRequest,
-  ]);
+  }, [refreshSession, invalidateSession, cancelSessionRequest]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -285,9 +235,5 @@ export function AuthProvider({
     [me, status, refreshSession, signOut],
   );
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

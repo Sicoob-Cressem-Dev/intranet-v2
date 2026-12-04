@@ -1,10 +1,8 @@
-
 "use client";
 
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, ShieldAlert } from "lucide-react";
-
 import { useMe } from "@/src/hooks/use-me";
 import { Button } from "@/src/components/ui/button";
 
@@ -12,16 +10,10 @@ interface AuthGuardProps {
   children: ReactNode;
 }
 
-export function AuthGuard({
-  children,
-}: AuthGuardProps) {
+export function AuthGuard({ children }: AuthGuardProps) {
   const router = useRouter();
 
-  const {
-    status,
-    isAuthenticated,
-    refreshSession,
-  } = useMe();
+  const { status, isAuthenticated, refreshSession } = useMe();
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -47,9 +39,8 @@ export function AuthGuard({
           </h1>
 
           <p className="text-sm leading-6 text-gray-600">
-            Verifique sua conexão ou tente novamente.
-            Caso o problema persista, entre em contato
-            com o Departamento de Tecnologia.
+            Verifique sua conexão ou tente novamente. Caso o problema persista,
+            entre em contato com o Departamento de Tecnologia.
           </p>
 
           <Button
@@ -61,10 +52,7 @@ export function AuthGuard({
             Tentar novamente
           </Button>
 
-          <Button
-            variant="outline"
-            onClick={() => router.replace("/login")}
-          >
+          <Button variant="outline" onClick={() => router.replace("/login")}>
             Voltar ao login
           </Button>
         </div>

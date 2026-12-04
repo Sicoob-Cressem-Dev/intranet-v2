@@ -1,11 +1,5 @@
-
 import { useId } from "react";
-
-import {
-  ChevronDown,
-  ChevronRight,
-} from "lucide-react";
-
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { SidebarItem } from "./sidebar-item";
 import type { MenuGroup } from "./sidebar.types";
 
@@ -31,18 +25,14 @@ export function SidebarGroup({
   const panelId = useId();
   const GroupIcon = group.icon;
 
-  const active = group.children.some(
-    (item) => item.href === activeHref,
-  );
+  const active = group.children.some((item) => item.href === activeHref);
 
   const showChildren = isOpen && expanded;
 
   const buttonClassName = [
     "group flex w-full items-center rounded-2xl transition-all duration-200",
 
-    isOpen
-      ? "gap-3 px-4 py-3"
-      : "justify-center px-3 py-3",
+    isOpen ? "gap-3 px-4 py-3" : "justify-center px-3 py-3",
 
     active || expanded
       ? "bg-[#0A6DFF14] text-white shadow-[inset_0_0_0_1px_rgba(10,109,255,0.28)]"
@@ -62,29 +52,16 @@ export function SidebarGroup({
         aria-controls={panelId}
         title={!isOpen ? group.label : undefined}
       >
-        <GroupIcon
-          className="shrink-0 text-[20px]"
-          aria-hidden="true"
-        />
+        <GroupIcon className="shrink-0 text-[20px]" aria-hidden="true" />
 
         {isOpen && (
           <>
-            <span className="flex-1 text-left font-medium">
-              {group.label}
-            </span>
+            <span className="flex-1 text-left font-medium">{group.label}</span>
 
             {expanded ? (
-              <ChevronDown
-                size={18}
-                className="shrink-0"
-                aria-hidden="true"
-              />
+              <ChevronDown size={18} className="shrink-0" aria-hidden="true" />
             ) : (
-              <ChevronRight
-                size={18}
-                className="shrink-0"
-                aria-hidden="true"
-              />
+              <ChevronRight size={18} className="shrink-0" aria-hidden="true" />
             )}
           </>
         )}

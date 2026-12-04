@@ -7,6 +7,7 @@ export type DataTableColumn<T> = {
   render: (item: T) => ReactNode;
   className?: string;
 };
+
 type DataTableProps<T> = {
   data: T[];
   columns: DataTableColumn<T>[];
@@ -14,6 +15,7 @@ type DataTableProps<T> = {
   loading?: boolean;
   emptyMessage?: string;
 };
+
 export function DataTable<T>({
   data,
   columns,

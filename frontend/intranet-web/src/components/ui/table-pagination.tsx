@@ -25,6 +25,7 @@ export function TablePagination({
   const currentPage = Math.min(Math.max(1, page), totalPages);
   const first = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const last = Math.min(currentPage * pageSize, totalItems);
+
   return (
     <div className="flex flex-col gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-3">
@@ -33,6 +34,7 @@ export function TablePagination({
           <strong className="text-slate-700">{last}</strong> de{" "}
           <strong className="text-slate-700">{totalItems}</strong> {itemLabel}
         </p>
+
         <select
           aria-label="Registros por página"
           value={pageSize}
@@ -47,6 +49,7 @@ export function TablePagination({
           ))}
         </select>
       </div>
+
       <nav aria-label="Paginação" className="flex items-center gap-2">
         <button
           type="button"
@@ -56,9 +59,11 @@ export function TablePagination({
         >
           <FaChevronLeft /> Anterior
         </button>
+
         <span className="rounded-2xl bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">
           Página {currentPage} de {totalPages}
         </span>
+
         <button
           type="button"
           disabled={disabled || currentPage >= totalPages}

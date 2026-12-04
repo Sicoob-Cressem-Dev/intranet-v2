@@ -1,18 +1,14 @@
-
 import axios, { AxiosError } from "axios";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 if (!API_URL) {
-  throw new Error(
-    "A variável NEXT_PUBLIC_API_URL não foi configurada.",
-  );
+  throw new Error("A variável NEXT_PUBLIC_API_URL não foi configurada.");
 }
 
 type UnauthorizedListener = () => void;
 
-const unauthorizedListeners =
-  new Set<UnauthorizedListener>();
+const unauthorizedListeners = new Set<UnauthorizedListener>();
 
 export function subscribeToUnauthorized(
   listener: UnauthorizedListener,
@@ -30,14 +26,10 @@ function notifyUnauthorized(): void {
   });
 }
 
-function isAuthenticationEndpoint(
-  url?: string,
-): boolean {
+function isAuthenticationEndpoint(url?: string): boolean {
   if (!url) return false;
 
-  const pathname = url
-    .split(/[?#]/)[0]
-    .replace(/\/+$/, "");
+  const pathname = url.split(/[?#]/)[0].replace(/\/+$/, "");
 
   return (
     pathname.endsWith("/v1/auth/login") ||
@@ -60,11 +52,9 @@ api.interceptors.response.use(
   (response) => response,
 
   (error: AxiosError) => {
-    const isUnauthorized =
-      error.response?.status === 401;
+    const isUnauthorized = error.response?.status === 401;
 
-    const isAuthRequest =
-      isAuthenticationEndpoint(error.config?.url);
+    const isAuthRequest = isAuthenticationEndpoint(error.config?.url);
 
     if (isUnauthorized && !isAuthRequest) {
       notifyUnauthorized();

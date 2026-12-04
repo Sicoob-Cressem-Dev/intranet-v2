@@ -1,11 +1,10 @@
 import { prepareRamal } from "./ramais.rules";
-import {
-  ramaisRepository,
-  type RamaisFiltros,
-} from "./ramais.repository";
+import { ramaisRepository, type RamaisFiltros } from "./ramais.repository";
 
 function likeValue(value: unknown): string | null {
-  const texto = String(value || "").trim().toUpperCase();
+  const texto = String(value || "")
+    .trim()
+    .toUpperCase();
   return texto ? `%${texto}%` : null;
 }
 
@@ -14,10 +13,10 @@ function textValue(value: unknown): string | null {
   return texto || null;
 }
 
-function normalizeSortBy(
-  value: unknown
-): RamaisFiltros["sortBy"] {
-  const texto = String(value || "").trim().toLowerCase();
+function normalizeSortBy(value: unknown): RamaisFiltros["sortBy"] {
+  const texto = String(value || "")
+    .trim()
+    .toLowerCase();
 
   if (texto === "ramal") return "ramal";
   if (texto === "departamento") return "departamento";
@@ -25,10 +24,10 @@ function normalizeSortBy(
   return "nome";
 }
 
-function normalizeSortOrder(
-  value: unknown
-): RamaisFiltros["sortOrder"] {
-  const texto = String(value || "").trim().toLowerCase();
+function normalizeSortOrder(value: unknown): RamaisFiltros["sortOrder"] {
+  const texto = String(value || "")
+    .trim()
+    .toLowerCase();
   return texto === "desc" ? "DESC" : "ASC";
 }
 

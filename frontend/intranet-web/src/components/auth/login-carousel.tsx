@@ -1,16 +1,8 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-
-import {
-  IoArrowBack,
-  IoArrowForward,
-  IoPause,
-  IoPlay,
-} from "react-icons/io5";
-
+import { IoArrowBack, IoArrowForward, IoPause, IoPlay } from "react-icons/io5";
 import {
   LOGIN_SLIDES,
   LOGIN_SLIDE_INTERVAL_MS,
@@ -21,11 +13,9 @@ export function LoginCarousel() {
 
   const [isHovered, setIsHovered] = useState(false);
   const [hasFocus, setHasFocus] = useState(false);
-  const [isManuallyPaused, setIsManuallyPaused] =
-    useState(false);
+  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
 
-  const isPaused =
-    isHovered || hasFocus || isManuallyPaused;
+  const isPaused = isHovered || hasFocus || isManuallyPaused;
 
   const slide = LOGIN_SLIDES[activeSlide];
 
@@ -34,29 +24,21 @@ export function LoginCarousel() {
       return;
     }
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    );
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     if (reducedMotion.matches) {
       return;
     }
 
     const timer = window.setInterval(() => {
-      setActiveSlide(
-        (current) =>
-          (current + 1) % LOGIN_SLIDES.length,
-      );
+      setActiveSlide((current) => (current + 1) % LOGIN_SLIDES.length);
     }, LOGIN_SLIDE_INTERVAL_MS);
 
     return () => window.clearInterval(timer);
   }, [isPaused]);
 
   function goToSlide(index: number) {
-    setActiveSlide(
-      (index + LOGIN_SLIDES.length) %
-        LOGIN_SLIDES.length,
-    );
+    setActiveSlide((index + LOGIN_SLIDES.length) % LOGIN_SLIDES.length);
   }
 
   return (
@@ -86,11 +68,7 @@ export function LoginCarousel() {
           onMouseLeave={() => setIsHovered(false)}
           onFocusCapture={() => setHasFocus(true)}
           onBlurCapture={(event) => {
-            if (
-              !event.currentTarget.contains(
-                event.relatedTarget,
-              )
-            ) {
+            if (!event.currentTarget.contains(event.relatedTarget)) {
               setHasFocus(false);
             }
           }}
@@ -121,56 +99,34 @@ export function LoginCarousel() {
 
             <button
               type="button"
-              onClick={() =>
-                goToSlide(activeSlide - 1)
-              }
+              onClick={() => goToSlide(activeSlide - 1)}
               aria-label="Fotografia anterior"
               className="absolute left-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-black/45 px-3 py-2 text-xl text-white transition hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              <IoArrowBack
-                size={20}
-                aria-hidden="true"
-              />
+              <IoArrowBack size={20} aria-hidden="true" />
             </button>
 
             <button
               type="button"
-              onClick={() =>
-                goToSlide(activeSlide + 1)
-              }
+              onClick={() => goToSlide(activeSlide + 1)}
               aria-label="Próxima fotografia"
               className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-black/45 px-3 py-2 text-xl text-white transition hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              <IoArrowForward
-                size={20}
-                aria-hidden="true"
-              />
+              <IoArrowForward size={20} aria-hidden="true" />
             </button>
 
             <button
               type="button"
-              onClick={() =>
-                setIsManuallyPaused(
-                  (previous) => !previous,
-                )
-              }
+              onClick={() => setIsManuallyPaused((previous) => !previous)}
               aria-label={
-                isManuallyPaused
-                  ? "Reproduzir carrossel"
-                  : "Pausar carrossel"
+                isManuallyPaused ? "Reproduzir carrossel" : "Pausar carrossel"
               }
               className="absolute bottom-4 right-4 flex size-9 cursor-pointer items-center justify-center rounded-full bg-black/45 text-white transition hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {isManuallyPaused ? (
-                <IoPlay
-                  size={18}
-                  aria-hidden="true"
-                />
+                <IoPlay size={18} aria-hidden="true" />
               ) : (
-                <IoPause
-                  size={18}
-                  aria-hidden="true"
-                />
+                <IoPause size={18} aria-hidden="true" />
               )}
             </button>
           </div>
@@ -184,11 +140,7 @@ export function LoginCarousel() {
                 key={item.src}
                 type="button"
                 aria-label={`Ir para fotografia ${index + 1}`}
-                aria-current={
-                  activeSlide === index
-                    ? "true"
-                    : undefined
-                }
+                aria-current={activeSlide === index ? "true" : undefined}
                 onClick={() => goToSlide(index)}
                 className={`h-2.5 cursor-pointer rounded-full transition-all motion-reduce:transition-none ${
                   activeSlide === index
@@ -201,9 +153,7 @@ export function LoginCarousel() {
 
           <div
             className="max-w-lg text-center text-white"
-            aria-live={
-              isManuallyPaused ? "polite" : "off"
-            }
+            aria-live={isManuallyPaused ? "polite" : "off"}
           >
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-third">
               {slide.eyebrow}

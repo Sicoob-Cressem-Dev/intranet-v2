@@ -1,4 +1,3 @@
-
 import Image from "next/image";
 import { FaCode, FaCopyright } from "react-icons/fa";
 
@@ -32,20 +31,16 @@ export function Footer() {
             </h2>
 
             <div className="mt-1 flex items-center justify-center gap-1 text-xs text-gray-500">
-              <FaCode
-                className="text-primary"
-                aria-hidden="true"
-              />
+              <FaCode className="text-primary" aria-hidden="true" />
 
-              <span>
-                Desenvolvido pelo Departamento de Tecnologia
-              </span>
+              <span>Desenvolvido pelo Departamento de Tecnologia</span>
             </div>
           </div>
         </div>
 
         <div className="text-xs text-gray-400">
-          <FaCopyright className="inline-block" aria-label="Copyright" /> 2026 Sicoob Cressem • Versão 2.0
+          <FaCopyright className="inline-block" aria-label="Copyright" /> 2026
+          Sicoob Cressem • Versão 2.0
         </div>
       </div>
     </footer>

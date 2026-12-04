@@ -1,4 +1,3 @@
-
 import { SidebarGroup } from "./sidebar-group";
 import type { MenuSection } from "./sidebar.types";
 

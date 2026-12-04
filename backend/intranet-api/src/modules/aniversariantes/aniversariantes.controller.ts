@@ -12,6 +12,7 @@ export const aniversariantesController = {
       throw new AppError(500, "Falha ao listar aniversariantes do dia.");
     }
   },
+  
   async listarPorMes(req: Request, res: Response) {
     const validacao = aniversariantesQuerySchema.safeParse(req.query);
     if (!validacao.success) {
@@ -21,7 +22,9 @@ export const aniversariantesController = {
       });
     }
     try {
-      return res.status(200).json(await aniversariantesService.listarPorMes(validacao.data.mes));
+      return res
+        .status(200)
+        .json(await aniversariantesService.listarPorMes(validacao.data.mes));
     } catch (error) {
       console.error("Erro ao listar aniversariantes do mês:", error);
       throw new AppError(500, "Falha ao listar aniversariantes do mês.");

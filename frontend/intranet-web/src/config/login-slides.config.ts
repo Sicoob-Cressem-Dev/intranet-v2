@@ -1,4 +1,3 @@
-
 interface LoginSlide {
   readonly src: string;
   readonly alt: string;

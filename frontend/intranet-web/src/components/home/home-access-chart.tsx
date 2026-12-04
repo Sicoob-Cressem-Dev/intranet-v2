@@ -2,14 +2,8 @@
 
 import { useId, useState } from "react";
 import { FaHistory } from "react-icons/fa";
-
 import { EmptyState } from "@/src/components/ui/empty-state";
-
-import type {
-  DailyAccess,
-  LoadState,
-} from "@/src/types/home.types";
-
+import type { DailyAccess, LoadState } from "@/src/types/home.types";
 import { HomeQueryState } from "./home-query-state";
 
 interface HomeAccessChartProps {
@@ -32,9 +26,7 @@ const CHART = {
   bottom: 210,
 } as const;
 
-function createSmoothPath(
-  points: ChartPoint[],
-): string {
+function createSmoothPath(points: ChartPoint[]): string {
   if (points.length === 0) return "";
 
   let path = `M ${points[0].x} ${points[0].y}`;
@@ -43,8 +35,7 @@ function createSmoothPath(
     const previous = points[i - 1];
     const current = points[i];
 
-    const middleX =
-      (previous.x + current.x) / 2;
+    const middleX = (previous.x + current.x) / 2;
 
     path += `
       C ${middleX} ${previous.y},
@@ -72,9 +63,7 @@ function AccessMetric({
   };
 
   return (
-    <div
-      className={`min-w-0 rounded-2xl p-3 2xl:p-4 ${backgrounds[color]}`}
-    >
+    <div className={`min-w-0 rounded-2xl p-3 2xl:p-4 ${backgrounds[color]}`}>
       <p className="text-[11px] font-semibold uppercase tracking-wide text-(--text-darken)">
         {title}
       </p>
@@ -86,55 +75,32 @@ function AccessMetric({
   );
 }
 
-export function HomeAccessChart({
-  state,
-  retry,
-}: HomeAccessChartProps) {
+export function HomeAccessChart({ state, retry }: HomeAccessChartProps) {
   const gradientId = useId();
 
-  const [activeIndex, setActiveIndex] =
-    useState<number | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
-  const rows =
-    state.status === "ready" ? state.data : [];
+  const rows = state.status === "ready" ? state.data : [];
 
-  const total = rows.reduce(
-    (sum, row) => sum + row.ACESSOS,
-    0,
-  );
+  const total = rows.reduce((sum, row) => sum + row.ACESSOS, 0);
 
-  const peak = Math.max(
-    0,
-    ...rows.map((row) => row.ACESSOS),
-  );
+  const peak = Math.max(0, ...rows.map((row) => row.ACESSOS));
 
-  const average = rows.length
-    ? Math.round(total / rows.length)
-    : 0;
+  const average = rows.length ? Math.round(total / rows.length) : 0;
 
-  const scale =
-    Math.max(1, Math.ceil(peak / 4)) * 4;
+  const scale = Math.max(1, Math.ceil(peak / 4)) * 4;
 
-  const chartWidth =
-    CHART.right - CHART.left;
+  const chartWidth = CHART.right - CHART.left;
 
-  const chartHeight =
-    CHART.bottom - CHART.top;
+  const chartHeight = CHART.bottom - CHART.top;
 
-  const points: ChartPoint[] = rows.map(
-    (row, index) => ({
-      x:
-        CHART.left +
-        (index * chartWidth) /
-          Math.max(1, rows.length - 1),
+  const points: ChartPoint[] = rows.map((row, index) => ({
+    x: CHART.left + (index * chartWidth) / Math.max(1, rows.length - 1),
 
-      y:
-        CHART.bottom -
-        (row.ACESSOS / scale) * chartHeight,
+    y: CHART.bottom - (row.ACESSOS / scale) * chartHeight,
 
-      row,
-    }),
-  );
+    row,
+  }));
 
   const linePath = createSmoothPath(points);
 
@@ -150,23 +116,15 @@ export function HomeAccessChart({
          Z`
       : "";
 
-  const activePoint =
-    activeIndex !== null
-      ? points[activeIndex]
-      : undefined;
+  const activePoint = activeIndex !== null ? points[activeIndex] : undefined;
 
   return (
     <section className="overflow-hidden rounded-[28px] border border-primary/10 bg-white shadow-[0_10px_30px_rgba(16,24,40,0.05)]">
-
       {/* Cabeçalho */}
       <div className="border-b border-[#EAECF0] px-6 py-5">
         <div className="flex items-center gap-3">
-
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <FaHistory
-              aria-hidden="true"
-              className="h-5 w-5"
-            />
+            <FaHistory aria-hidden="true" className="h-5 w-5" />
           </div>
 
           <div>
@@ -178,19 +136,13 @@ export function HomeAccessChart({
               Usuários únicos por dia, nos últimos sete dias.
             </p>
           </div>
-
         </div>
       </div>
 
-      {/* Conteúdo */}
       <div className="p-5">
-        <HomeQueryState
-          status={state.status}
-          retry={retry}
-        >
+        <HomeQueryState status={state.status} retry={retry}>
           {rows.length > 0 ? (
             <>
-              {/* Indicadores */}
               <div className="mb-4 grid grid-cols-3 gap-3">
                 <AccessMetric
                   title="Total semanal"
@@ -211,30 +163,18 @@ export function HomeAccessChart({
                 />
               </div>
 
-              {/* Gráfico */}
               <div className="relative h-70 w-full rounded-3xl border border-[#EAECF0] bg-linear-to-b from-[#F8FFFE] to-white p-4">
                 <svg
                   viewBox={`0 0 ${CHART.width} ${CHART.height}`}
                   className="h-full w-full"
                   role="img"
                   aria-label={rows
-                    .map(
-                      (row) =>
-                        `${row.DIA}: ${row.ACESSOS} usuários`,
-                    )
+                    .map((row) => `${row.DIA}: ${row.ACESSOS} usuários`)
                     .join("; ")}
-                  onMouseLeave={() =>
-                    setActiveIndex(null)
-                  }
+                  onMouseLeave={() => setActiveIndex(null)}
                 >
                   <defs>
-                    <linearGradient
-                      id={gradientId}
-                      x1="0"
-                      y1="0"
-                      x2="0"
-                      y2="1"
-                    >
+                    <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                       <stop
                         offset="0%"
                         stopColor="var(--primary)"
@@ -249,11 +189,8 @@ export function HomeAccessChart({
                     </linearGradient>
                   </defs>
 
-                  {/* Linhas horizontais e eixo Y */}
                   {[0, 1, 2, 3, 4].map((index) => {
-                    const y =
-                      CHART.bottom -
-                      (index * chartHeight) / 4;
+                    const y = CHART.bottom - (index * chartHeight) / 4;
 
                     return (
                       <g key={index}>
@@ -279,13 +216,8 @@ export function HomeAccessChart({
                     );
                   })}
 
-                  {/* Preenchimento */}
-                  <path
-                    d={areaPath}
-                    fill={`url(#${gradientId})`}
-                  />
+                  <path d={areaPath} fill={`url(#${gradientId})`} />
 
-                  {/* Curva */}
                   <path
                     d={linePath}
                     fill="none"
@@ -295,7 +227,6 @@ export function HomeAccessChart({
                     strokeLinejoin="round"
                   />
 
-                  {/* Eixo X */}
                   {points.map((point, index) => (
                     <text
                       key={`${point.row.DIA}-${index}`}
@@ -309,7 +240,6 @@ export function HomeAccessChart({
                     </text>
                   ))}
 
-                  {/* Áreas de interação */}
                   {points.map((point, index) => {
                     const previous = points[index - 1];
                     const next = points[index + 1];
@@ -318,9 +248,7 @@ export function HomeAccessChart({
                       ? (previous.x + point.x) / 2
                       : CHART.left;
 
-                    const end = next
-                      ? (point.x + next.x) / 2
-                      : CHART.right;
+                    const end = next ? (point.x + next.x) / 2 : CHART.right;
 
                     return (
                       <rect
@@ -330,14 +258,11 @@ export function HomeAccessChart({
                         width={end - start}
                         height={chartHeight}
                         fill="transparent"
-                        onMouseEnter={() =>
-                          setActiveIndex(index)
-                        }
+                        onMouseEnter={() => setActiveIndex(index)}
                       />
                     );
                   })}
 
-                  {/* Ponto ativo */}
                   {activePoint && (
                     <g pointerEvents="none">
                       <line
@@ -361,7 +286,6 @@ export function HomeAccessChart({
                   )}
                 </svg>
 
-                {/* Tooltip */}
                 {activePoint && (
                   <div className="pointer-events-none absolute right-5 top-5 rounded-2xl border border-[#E4E7EC] bg-white px-4 py-3 shadow-[0_10px_30px_rgba(16,24,40,0.08)]">
                     <p className="text-xs font-semibold text-(--title)">
@@ -370,17 +294,15 @@ export function HomeAccessChart({
 
                     <p className="mt-1 text-sm font-medium text-primary">
                       Usuários:{" "}
-                      {activePoint.row.ACESSOS.toLocaleString(
-                        "pt-BR",
-                      )}
+                      {activePoint.row.ACESSOS.toLocaleString("pt-BR")}
                     </p>
                   </div>
                 )}
               </div>
 
               <p className="mt-3 text-[11px] text-(--text-darken)">
-                O total semanal corresponde à soma dos
-                usuários únicos de cada dia.
+                O total semanal corresponde à soma dos usuários únicos de cada
+                dia.
               </p>
             </>
           ) : (

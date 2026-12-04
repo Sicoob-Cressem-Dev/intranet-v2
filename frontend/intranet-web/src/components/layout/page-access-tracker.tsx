@@ -17,7 +17,10 @@ export function PageAccessTracker() {
       return;
     }
 
-    if (pathname === "/auth/home" || !findAvailableScreen(pathname, me.grupos)) {
+    if (
+      pathname === "/auth/home" ||
+      !findAvailableScreen(pathname, me.grupos)
+    ) {
       lastAccess.current = null;
       return;
     }
@@ -26,8 +29,7 @@ export function PageAccessTracker() {
     if (lastAccess.current === key) return;
     lastAccess.current = key;
 
-    void registerPageAccess(pathname).catch(() => {
-    });
+    void registerPageAccess(pathname).catch(() => {});
   }, [pathname, me, isAuthenticated]);
 
   return null;

@@ -5,6 +5,7 @@ export function usePagination<T>(items: T[], initialSize = 10) {
   const [pageSize, updateSize] = useState(initialSize);
   const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
   const page = Math.max(1, Math.min(requestedPage, totalPages));
+
   return {
     page,
     pageSize,

@@ -24,8 +24,10 @@ export function useRamais() {
   const [loaded, setLoaded] = useState(false);
   const [reload, setReload] = useState(0);
   const { sortBy, sortOrder } = filters;
+
   useEffect(() => {
     const controller = new AbortController();
+
     async function load() {
       setLoading(true);
       setError("");
@@ -48,6 +50,7 @@ export function useRamais() {
     void load();
     return () => controller.abort();
   }, [sortBy, sortOrder, reload]);
+
   const departments = useMemo(
     () =>
       Array.from(
@@ -59,6 +62,7 @@ export function useRamais() {
       ).sort((a, b) => a.localeCompare(b, "pt-BR")),
     [ramais],
   );
+
   const filtered = useMemo(
     () =>
       ramais.filter((item) => {
@@ -80,7 +84,9 @@ export function useRamais() {
       }),
     [ramais, filters],
   );
+
   const pagination = usePagination(filtered);
+
   function updateFilter<K extends keyof typeof defaults>(
     key: K,
     value: (typeof defaults)[K],
@@ -88,6 +94,7 @@ export function useRamais() {
     setFilters((previous) => ({ ...previous, [key]: value }));
     pagination.resetPage();
   }
+
   function clearFilters() {
     setFilters(defaults);
     pagination.resetPage();

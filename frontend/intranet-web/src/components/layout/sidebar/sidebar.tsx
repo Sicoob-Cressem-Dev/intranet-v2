@@ -1,21 +1,16 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
-
 import {
   HOME_NAVIGATION,
   NAVIGATION_CONFIG,
   AVAILABLE_ROUTES,
 } from "@/src/config/navigation.config";
-
 import { useMe } from "@/src/hooks/use-me";
-
 import { SidebarHeader } from "./sidebar-header";
 import { SidebarItem } from "./sidebar-item";
 import { SidebarSection } from "./sidebar-section";
-
 import {
   filterMenuGroups,
   groupMenuBySection,
@@ -38,15 +33,11 @@ export function Sidebar() {
   const [isOpen, setIsOpen] = useState(true);
 
   const userGroups = isAuthenticated
-    ? me?.grupos ?? EMPTY_GROUPS
+    ? (me?.grupos ?? EMPTY_GROUPS)
     : EMPTY_GROUPS;
 
   const visibleGroups = useMemo(
-    () =>
-      filterMenuGroups(
-        NAVIGATION_CONFIG,
-        userGroups,
-      ),
+    () => filterMenuGroups(NAVIGATION_CONFIG, userGroups),
     [userGroups],
   );
 
@@ -55,34 +46,21 @@ export function Sidebar() {
     [visibleGroups],
   );
 
-  const activeHref = getActiveMenuHref(
-    pathname,
-    visibleGroups,
-  );
+  const activeHref = getActiveMenuHref(pathname, visibleGroups);
 
-  const activeKeys = getActiveGroupKeys(
-    pathname,
-    visibleGroups,
-  );
+  const activeKeys = getActiveGroupKeys(pathname, visibleGroups);
 
-  const routeKey = JSON.stringify([
-    pathname,
-    activeKeys,
-  ]);
+  const routeKey = JSON.stringify([pathname, activeKeys]);
 
-  const [groupState, setGroupState] =
-    useState<GroupState>(() => ({
-      routeKey,
-      keys: new Set(activeKeys),
-    }));
+  const [groupState, setGroupState] = useState<GroupState>(() => ({
+    routeKey,
+    keys: new Set(activeKeys),
+  }));
 
   const openGroups =
     groupState.routeKey === routeKey
       ? groupState.keys
-      : new Set([
-          ...groupState.keys,
-          ...activeKeys,
-        ]);
+      : new Set([...groupState.keys, ...activeKeys]);
 
   if (groupState.routeKey !== routeKey) {
     setGroupState({
@@ -137,16 +115,10 @@ export function Sidebar() {
         <nav
           aria-label="Menu lateral"
           className={`min-h-0 flex-1 ${
-            isOpen
-              ? "overflow-y-auto overflow-x-hidden"
-              : "overflow-hidden"
+            isOpen ? "overflow-y-auto overflow-x-hidden" : "overflow-hidden"
           }`}
         >
-          <div
-            className={
-              isOpen ? "px-4 py-4" : "px-2 py-4"
-            }
-          >
+          <div className={isOpen ? "px-4 py-4" : "px-2 py-4"}>
             <div className="space-y-6">
               <div>
                 {isOpen && (
@@ -160,12 +132,8 @@ export function Sidebar() {
                   href={HOME_NAVIGATION.href}
                   icon={HOME_NAVIGATION.icon}
                   isOpen={isOpen}
-                  active={
-                    pathname === HOME_NAVIGATION.href
-                  }
-                  available={AVAILABLE_ROUTES.has(
-                    HOME_NAVIGATION.href,
-                  )}
+                  active={pathname === HOME_NAVIGATION.href}
+                  available={AVAILABLE_ROUTES.has(HOME_NAVIGATION.href)}
                   onNavigate={closeSidebar}
                 />
               </div>

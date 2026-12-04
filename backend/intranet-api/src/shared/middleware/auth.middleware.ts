@@ -1,11 +1,5 @@
-import type {
-  Request,
-  Response,
-  NextFunction,
-} from "express";
-
+import type { Request, Response, NextFunction } from "express";
 import jwt, { type JwtPayload } from "jsonwebtoken";
-
 import type { AuthTokenPayload } from "../../modules/auth/auth.types";
 
 export interface AuthenticatedRequest extends Request {
@@ -13,7 +7,7 @@ export interface AuthenticatedRequest extends Request {
 }
 
 function isAuthTokenPayload(
-  value: string | JwtPayload
+  value: string | JwtPayload,
 ): value is JwtPayload & AuthTokenPayload {
   if (typeof value === "string") {
     return false;
@@ -28,16 +22,14 @@ function isAuthTokenPayload(
     typeof value.email === "string" &&
     typeof value.ramal === "string" &&
     Array.isArray(value.grupos) &&
-    value.grupos.every(
-      (grupo: unknown) => typeof grupo === "string"
-    )
+    value.grupos.every((grupo: unknown) => typeof grupo === "string")
   );
 }
 
 export function authMiddleware(
   req: AuthenticatedRequest,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): void {
   const jwtSecret = process.env.JWT_SECRET;
 
@@ -71,8 +63,7 @@ export function authMiddleware(
       sub: decoded.sub,
       nome_completo: decoded.nome_completo,
       department: decoded.department,
-      physicalDeliveryOfficeName:
-        decoded.physicalDeliveryOfficeName,
+      physicalDeliveryOfficeName: decoded.physicalDeliveryOfficeName,
       email: decoded.email,
       ramal: decoded.ramal,
       grupos: decoded.grupos,

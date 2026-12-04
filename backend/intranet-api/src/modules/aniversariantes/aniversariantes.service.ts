@@ -1,4 +1,7 @@
-import { aniversariantesRepository, type AniversarianteRow } from "./aniversariantes.repository";
+import {
+  aniversariantesRepository,
+  type AniversarianteRow,
+} from "./aniversariantes.repository";
 
 function normalizarAniversariante(row: AniversarianteRow) {
   return {
@@ -14,10 +17,13 @@ export const aniversariantesService = {
     const data = rows.map(normalizarAniversariante);
     return { total: data.length, data };
   },
+
   async listarPorMes(mes: number) {
     const rows = await aniversariantesRepository.listarPorMes(mes);
     const data = rows.map((row) => ({
-      ...normalizarAniversariante(row), DIA: row.DIA, MES: row.MES,
+      ...normalizarAniversariante(row),
+      DIA: row.DIA,
+      MES: row.MES,
     }));
     return { total: data.length, data };
   },

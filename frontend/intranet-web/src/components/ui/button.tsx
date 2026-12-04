@@ -1,26 +1,21 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
 const variants = {
-  primary:
-    "bg-secondary text-white hover:bg-primary",
+  primary: "bg-secondary text-white hover:bg-primary",
 
-  secondary:
-    "bg-primary text-white hover:bg-fourth",
+  secondary: "bg-primary text-white hover:bg-fourth",
 
   outline:
     "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-primary",
 
-  danger:
-    "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100",
+  danger: "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100",
 
   success:
     "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
 
-  info:
-    "border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100",
+  info: "border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100",
 
-  ghost:
-    "text-slate-600 hover:bg-slate-100 hover:text-primary",
+  ghost: "text-slate-600 hover:bg-slate-100 hover:text-primary",
 } as const;
 
 const sizes = {
@@ -117,20 +112,13 @@ export function Button({
         .join(" ")}
     >
       <span className="inline-flex flex-row flex-nowrap items-center justify-center gap-2 whitespace-nowrap">
-        {(iconOnly || iconPosition === "left") &&
-          iconElement}
+        {(iconOnly || iconPosition === "left") && iconElement}
 
         {!iconOnly && (
-          <span>
-            {loading && loadingText
-              ? loadingText
-              : children}
-          </span>
+          <span>{loading && loadingText ? loadingText : children}</span>
         )}
 
-        {!iconOnly &&
-          iconPosition === "right" &&
-          iconElement}
+        {!iconOnly && iconPosition === "right" && iconElement}
       </span>
     </button>
   );

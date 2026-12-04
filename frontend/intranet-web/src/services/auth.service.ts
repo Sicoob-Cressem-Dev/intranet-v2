@@ -1,6 +1,4 @@
-
 import { api } from "./api.service";
-
 import type {
   AuthUser,
   LoginInput,
@@ -9,9 +7,7 @@ import type {
 
 const AUTH_BASE_URL = "/v1/auth";
 
-export async function login(
-  credentials: LoginInput,
-): Promise<AuthUser> {
+export async function login(credentials: LoginInput): Promise<AuthUser> {
   const { data } = await api.post<AuthUser>(
     `${AUTH_BASE_URL}/login`,
     credentials,
@@ -20,21 +16,14 @@ export async function login(
   return data;
 }
 
-export async function getMe(
-  signal?: AbortSignal,
-): Promise<AuthUser> {
-  const { data } = await api.get<AuthUser>(
-    `${AUTH_BASE_URL}/me`,
-    { signal },
-  );
+export async function getMe(signal?: AbortSignal): Promise<AuthUser> {
+  const { data } = await api.get<AuthUser>(`${AUTH_BASE_URL}/me`, { signal });
 
   return data;
 }
 
 export async function logout(): Promise<LogoutResponse> {
-  const { data } = await api.post<LogoutResponse>(
-    `${AUTH_BASE_URL}/logout`,
-  );
+  const { data } = await api.post<LogoutResponse>(`${AUTH_BASE_URL}/logout`);
 
   return data;
 }

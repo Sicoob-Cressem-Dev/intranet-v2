@@ -9,17 +9,9 @@ import {
   FaRegCompass,
   FaRegStar,
 } from "react-icons/fa";
-
 import { Button } from "@/src/components/ui/button";
-
-import {
-  getPinnedScreens,
-  searchScreens,
-} from "@/src/utils/navigation.utils";
-
-import type {
-  NavigationScreen,
-} from "@/src/types/navigation.types";
+import { getPinnedScreens, searchScreens } from "@/src/utils/navigation.utils";
+import type { NavigationScreen } from "@/src/types/navigation.types";
 
 const SUGGESTIONS = [
   "ramais",
@@ -29,11 +21,7 @@ const SUGGESTIONS = [
   "arquivos",
 ];
 
-export function HomeSearch({
-  screens,
-}: {
-  screens: NavigationScreen[];
-}) {
+export function HomeSearch({ screens }: { screens: NavigationScreen[] }) {
   const router = useRouter();
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -47,10 +35,7 @@ export function HomeSearch({
     ? searchScreens(query, screens)
     : getPinnedScreens(screens);
 
-  const selectedIndex = Math.min(
-    activeIndex,
-    Math.max(0, results.length - 1),
-  );
+  const selectedIndex = Math.min(activeIndex, Math.max(0, results.length - 1));
 
   useEffect(() => {
     function handleOutside(event: PointerEvent) {
@@ -62,16 +47,10 @@ export function HomeSearch({
       }
     }
 
-    document.addEventListener(
-      "pointerdown",
-      handleOutside,
-    );
+    document.addEventListener("pointerdown", handleOutside);
 
     return () => {
-      document.removeEventListener(
-        "pointerdown",
-        handleOutside,
-      );
+      document.removeEventListener("pointerdown", handleOutside);
     };
   }, []);
 
@@ -98,7 +77,6 @@ export function HomeSearch({
     <div ref={containerRef}>
       <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row">
-
           <div className="min-w-0 flex-1">
             <label
               htmlFor="home-search"
@@ -147,9 +125,7 @@ export function HomeSearch({
                   if (event.key === "ArrowUp") {
                     event.preventDefault();
 
-                    setActiveIndex(
-                      Math.max(0, selectedIndex - 1),
-                    );
+                    setActiveIndex(Math.max(0, selectedIndex - 1));
                   }
 
                   if (event.key === "Enter") {
@@ -182,9 +158,7 @@ export function HomeSearch({
                 <button
                   key={suggestion}
                   type="button"
-                  onClick={() =>
-                    selectSuggestion(suggestion)
-                  }
+                  onClick={() => selectSuggestion(suggestion)}
                   className="cursor-pointer rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[11px] text-gray-700 hover:bg-white focus-visible:outline-2 focus-visible:outline-primary"
                 >
                   {suggestion}
@@ -203,10 +177,7 @@ export function HomeSearch({
               Buscar
             </Button>
 
-            <Button
-              variant="outline"
-              onClick={clear}
-            >
+            <Button variant="outline" onClick={clear}>
               Limpar
             </Button>
           </div>
@@ -214,7 +185,6 @@ export function HomeSearch({
 
         {open && (
           <div className="mt-3 overflow-hidden rounded-2xl border border-gray-200">
-
             <div className="flex flex-wrap items-center justify-between gap-2 bg-gray-50 px-4 py-2">
               <div
                 role="status"
@@ -249,9 +219,7 @@ export function HomeSearch({
                 <button
                   key={screen.href}
                   type="button"
-                  onMouseEnter={() =>
-                    setActiveIndex(index)
-                  }
+                  onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => goTo(screen)}
                   className={[
                     "flex w-full cursor-pointer items-start gap-3 border-t border-gray-100 px-4 py-3 text-left",
@@ -298,10 +266,7 @@ export function HomeSearch({
               {results.length === 0 && (
                 <div className="flex flex-col items-center justify-center px-6 py-8 text-center">
                   <div className="mb-3 flex size-14 items-center justify-center rounded-full border border-red-100 bg-red-50">
-                    <FaSearch
-                      size={20}
-                      className="text-red-400"
-                    />
+                    <FaSearch size={20} className="text-red-400" />
                   </div>
 
                   <h3 className="text-sm font-semibold text-gray-900">
@@ -311,8 +276,7 @@ export function HomeSearch({
                   </h3>
 
                   <p className="mt-1 max-w-md text-sm text-gray-500">
-                    Somente telas disponíveis para seu
-                    perfil são exibidas.
+                    Somente telas disponíveis para seu perfil são exibidas.
                   </p>
                 </div>
               )}
@@ -322,8 +286,8 @@ export function HomeSearch({
       </div>
 
       <p className="mt-2 text-xs text-gray-500">
-        * Essa busca navega entre as telas disponíveis
-        conforme as permissões do usuário logado.
+        * Essa busca navega entre as telas disponíveis conforme as permissões do
+        usuário logado.
       </p>
     </div>
   );

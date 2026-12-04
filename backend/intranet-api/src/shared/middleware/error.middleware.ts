@@ -1,14 +1,12 @@
-
 import type { ErrorRequestHandler } from "express";
 import multer from "multer";
-
 import { AppError } from "../errors/app-error";
 
 export const errorMiddleware: ErrorRequestHandler = (
   error,
   _req,
   res,
-  _next
+  _next,
 ) => {
   if (error instanceof AppError) {
     res.status(error.statusCode).json({
@@ -33,8 +31,7 @@ export const errorMiddleware: ErrorRequestHandler = (
 
   if (
     error instanceof Error &&
-    error.message ===
-      "Formato inválido. Envie uma planilha .xlsx."
+    error.message === "Formato inválido. Envie uma planilha .xlsx."
   ) {
     res.status(415).json({
       detail: error.message,

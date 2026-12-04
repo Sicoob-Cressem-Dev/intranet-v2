@@ -6,6 +6,7 @@ const variants = {
   warning: "border-amber-200 bg-amber-50 text-amber-800",
   info: "border-blue-200 bg-blue-50 text-blue-700",
 };
+
 export function Alert({
   children,
   variant = "info",

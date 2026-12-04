@@ -15,6 +15,7 @@ describe("regras de visibilidade dos ramais", () => {
     expect(prepareRamal({ ...row, NOME: " Mônica Teste " })).toBeNull();
     expect(prepareRamal({ ...row, DEPARTAMENTO: "Sala TI" })).toBeNull();
   });
+
   it("oculta contatos sem informação útil", () => {
     expect(
       prepareRamal({
@@ -25,6 +26,7 @@ describe("regras de visibilidade dos ramais", () => {
       }),
     ).toBeNull();
   });
+
   it("preserva contatos úteis e não expõe e-mail inválido", () => {
     expect(prepareRamal({ ...row, EMAIL: "x@example.com" })).toMatchObject({
       EMAIL: null,
@@ -32,6 +34,7 @@ describe("regras de visibilidade dos ramais", () => {
       LOGIN: "ABC",
     });
   });
+
   it("preserva e-mail corporativo e distingue ausência", () => {
     expect(prepareRamal(row)?.EMAIL).toBe(row.EMAIL);
     expect(prepareRamal({ ...row, EMAIL: "sem email" })).not.toHaveProperty(

@@ -1,12 +1,9 @@
-
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
-
 import { FaBars } from "react-icons/fa";
 import { ChevronRight } from "lucide-react";
-
 import {
   HOME_NAVIGATION,
   AVAILABLE_ROUTES,
@@ -23,9 +20,7 @@ export function SidebarHeader({
   onToggle,
   onClose,
 }: SidebarHeaderProps) {
-  const homeAvailable = AVAILABLE_ROUTES.has(
-    HOME_NAVIGATION.href,
-  );
+  const homeAvailable = AVAILABLE_ROUTES.has(HOME_NAVIGATION.href);
 
   const logoClassName = isOpen
     ? "flex min-w-0 flex-1 items-center"
@@ -62,18 +57,14 @@ export function SidebarHeader({
       {logo}
     </Link>
   ) : (
-    <div className={logoClassName}>
-      {logo}
-    </div>
+    <div className={logoClassName}>{logo}</div>
   );
 
   return (
     <div className="border-b border-white/10">
       <div
         className={`flex items-center ${
-          isOpen
-            ? "justify-between px-5 py-5"
-            : "justify-center px-3 py-5"
+          isOpen ? "justify-between px-5 py-5" : "justify-center px-3 py-5"
         }`}
       >
         {isOpen ? (
@@ -107,11 +98,7 @@ export function SidebarHeader({
               title="Expandir menu"
               className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
             >
-              <FaBars
-                size={18}
-                className="text-slate-200"
-                aria-hidden="true"
-              />
+              <FaBars size={18} className="text-slate-200" aria-hidden="true" />
             </button>
           </div>
         )}
