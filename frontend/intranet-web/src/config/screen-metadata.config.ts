@@ -124,15 +124,15 @@ export const SCREEN_METADATA: Readonly<Partial<Record<string, ScreenMetadata>>> 
     keywords: ["desimpedimento", "ficha", "formulario", "formulário", "cadastro"],
   },
 
-  "/auth/cadastro_reembolso_despesa": {
-    title: "Despesas/Viagens - Solicitação",
+  "/auth/solicitacao_reembolso": {
+    title: "Solicitação de Reembolso",
     desc: "Solicitar reembolso de despesas e viagens.",
     keywords: ["reembolso", "despesas", "viagem", "prestacao", "prestação", "solicitacao", "solicitação"],
     pinned: true,
   },
 
-  "/auth/gerenciamento_reembolso_despesa": {
-    title: "Gerenciamento de Despesas/Viagens",
+  "/auth/gerenciamento_reembolso": {
+    title: "Gerenciamento de Reembolso",
     desc: "Gerenciar solicitações de reembolso de despesas e viagens.",
     keywords: ["reembolso", "despesas", "viagem", "gerenciamento", "consulta"],
   },

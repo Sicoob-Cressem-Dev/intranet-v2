@@ -1,3 +1,4 @@
+import { reembolsoOpenApiPaths } from "../modules/reembolso/reembolso.openapi";
 
 const cookieSecurity = [{ cookieAuth: [] }];
 
@@ -56,6 +57,11 @@ export const openApiDocument = {
     {
       name: "Dashboard",
       description: "Indicadores de utilização e acessos frequentes",
+    },
+    {
+      name: "Reembolso",
+      description:
+        "Solicitações de reembolso, comprovantes e pareceres. Operações de gravação exigem a origem autorizada da Intranet, verificada pelo Origin ou Referer.",
     },
   ],
 
@@ -189,6 +195,7 @@ export const openApiDocument = {
   },
 
   paths: {
+    ...reembolsoOpenApiPaths,
     "/health": {
       get: {
         tags: ["Sistema"],

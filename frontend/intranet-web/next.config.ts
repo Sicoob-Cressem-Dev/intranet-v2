@@ -2,6 +2,25 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  redirects() {
+    return [
+      {
+        source: "/auth/cadastro_reembolso_despesa",
+        destination: "/auth/solicitacao_reembolso",
+        permanent: true,
+      },
+      {
+        source: "/auth/gerenciamento_reembolso_despesa",
+        destination: "/auth/gerenciamento_reembolso",
+        permanent: true,
+      },
+      {
+        source: "/auth/gerenciamento_reembolso_despesa/impressao/:id",
+        destination: "/auth/gerenciamento_reembolso/impressao/:id",
+        permanent: true,
+      },
+    ];
+  },
   experimental: {
     agentFeedback: true,
   },

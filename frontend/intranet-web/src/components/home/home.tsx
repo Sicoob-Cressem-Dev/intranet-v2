@@ -2,7 +2,11 @@
 
 import { useMe } from "@/src/hooks/use-me";
 import { useHome } from "@/src/hooks/use-home";
-import { getAvailableScreens } from "@/src/utils/navigation.utils";
+import { HOME_SEARCH_ROUTES } from "@/src/config/navigation.config";
+import {
+  findAvailableScreen,
+  getAvailableScreens,
+} from "@/src/utils/navigation.utils";
 import { UserInfo } from "@/src/components/layout/user-info/user-info";
 import { HomeSearch } from "./home-search";
 import { HomeQuickActions } from "./home-quick-actions";
@@ -16,10 +20,10 @@ export function Home() {
 
   if (!me) return null;
 
-  const screens = getAvailableScreens(me.grupos);
+  const screens = getAvailableScreens(me.grupos, HOME_SEARCH_ROUTES);
 
-  const canViewAllBirthdays = screens.some(
-    (screen) => screen.href === "/auth/aniversariantes",
+  const canViewAllBirthdays = Boolean(
+    findAvailableScreen("/auth/aniversariantes", me.grupos),
   );
 
   return (

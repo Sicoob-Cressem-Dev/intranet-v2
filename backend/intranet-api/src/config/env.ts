@@ -1,6 +1,13 @@
 import "dotenv/config";
 import { z } from "zod";
 
+const flag = z
+  .stringbool({
+    truthy: ["1", "true", "yes", "sim"],
+    falsy: ["0", "false", "no", "nao", "não", ""],
+  })
+  .default(false);
+
 const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
@@ -9,6 +16,50 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3101),
 
   FRONTEND_URL: z.url().default("http://localhost:3100"),
+
+  REEMBOLSO_NOTIFICACOES_ATIVAS: flag,
+  REEMBOLSO_FERIAS_ATIVO: flag,
+  REEMBOLSO_FINANCEIRO_EMAIL: z.string().trim().optional(),
+  FINANCEIRO_EMAIL: z.string().trim().optional(),
+  REEMBOLSO_DEBUG_EMAIL: z.string().trim().optional(),
+  EMAIL_MODO_TESTE: flag,
+  EMAIL_DESTINO_TESTE: z.string().trim().optional(),
+  EMAIL_ALLOWED_IPS: z.string().trim().optional(),
+  TENANTID: z.string().trim().optional(),
+  CLIENTID: z.string().trim().optional(),
+  CLIENTSECRET: z.string().optional(),
+  DEPARTAMENTBOX: z.string().trim().optional(),
+
+  SMB_SERVER: z
+    .string()
+    .trim()
+    .regex(/^[a-zA-Z0-9_.-]+$/)
+    .optional(),
+  SMB_SHARE: z
+    .string()
+    .trim()
+    .regex(/^[^<>:"/\\|?*]+(?<!\.)$/)
+    .optional(),
+  SMB_DOMAIN: z.string().trim().optional(),
+  SMB_USER: z.string().trim().min(1).optional(),
+  SMB_PASSWORD: z.string().min(1).optional(),
+
+  REEMBOLSO_COMPROVANTES_PATH: z.string().trim().min(1).optional(),
+  REEMBOLSO_COMPROVANTES_LEGADO_PATH: z.string().trim().optional(),
+  REEMBOLSO_COMPROVANTES_LEGADO_ORIGEM: z.string().trim().optional(),
+
+  REEMBOLSO_SECRETARIA_DIRETORIA_LOGINS: z
+    .string()
+    .default("")
+    .transform((valor) => [
+      ...new Set(
+        valor
+          .split(",")
+          .map((login) => login.trim().toUpperCase())
+          .filter(Boolean),
+      ),
+    ])
+    .pipe(z.array(z.string().max(128)).max(100)),
 
   ORACLE_USER: z.string().trim().min(1, {
     error: "ORACLE_USER é obrigatório.",

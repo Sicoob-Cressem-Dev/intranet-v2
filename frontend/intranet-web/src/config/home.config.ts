@@ -9,8 +9,8 @@ import { getAvailableScreens } from "@/src/utils/navigation.utils";
 
 const QUICK_ACTIONS = [
   {
-    href: "/auth/cadastro_reembolso_despesa",
-    title: "Solicitar reembolso",
+    href: "/auth/solicitacao_reembolso",
+    title: "Solicitação de Reembolso",
     desc: "Abra ou acompanhe solicitações de despesas e viagens.",
     icon: FaFileInvoiceDollar,
     badge: "mais usado",

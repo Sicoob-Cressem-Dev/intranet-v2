@@ -15,13 +15,13 @@ const groups: readonly MenuGroup[] = NAVIGATION_CONFIG;
 
 export function getAvailableScreens(
   userGroups: readonly string[],
+  routes = AVAILABLE_ROUTES,
 ): NavigationScreen[] {
   return groups.flatMap((group) =>
     group.children
       .filter(
         (item) =>
-          AVAILABLE_ROUTES.has(item.href) &&
-          hasAnyGroup(userGroups, item.allowedGroups),
+          routes.has(item.href) && hasAnyGroup(userGroups, item.allowedGroups),
       )
       .map((item) => {
         const metadata = SCREEN_METADATA[item.href];

@@ -11,6 +11,7 @@ import { ramaisRoutes } from "./modules/ramais/ramais.routes";
 import { cnab240Routes } from "./modules/cnab240/cnab240.routes";
 import { aniversariantesRoutes } from "./modules/aniversariantes/aniversariantes.routes";
 import { dashboardRoutes } from "./modules/dashboard/dashboard.routes";
+import { reembolsoRoutes } from "./modules/reembolso/reembolso.routes";
 import { authMiddleware } from "./shared/middleware/auth.middleware";
 import { authorizeGroups } from "./shared/middleware/authorize-groups.middleware";
 import { csrfMiddleware } from "./shared/middleware/csrf.middleware";
@@ -63,6 +64,9 @@ app.use(
   authorizeGroups([AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO]),
   dashboardRoutes,
 );
+
+// Consulta e cadastro de solicitações de reembolso.
+app.use("/v1/reembolsos", authMiddleware, reembolsoRoutes);
 
 //rotas de CNAB240
 app.use(
