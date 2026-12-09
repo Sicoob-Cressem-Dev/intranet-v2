@@ -1,8 +1,4 @@
-export interface Birthday {
-  NOME: string;
-  SETOR: string;
-  RAMAL: string;
-}
+export type { Birthday } from "./aniversariantes.types";
 
 export interface DailyAccess {
   DIA: string;

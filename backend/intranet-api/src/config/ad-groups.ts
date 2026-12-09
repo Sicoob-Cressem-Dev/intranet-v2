@@ -1,4 +1,3 @@
-
 export const AD_GROUPS = {
   SUPORTE: "GG_USERS_SUPORTE",
   TODO_MUNDO: "GG_INTRANET_FULL",

@@ -54,7 +54,6 @@ const base = "/v1/dashboard";
 
 describe("Dashboard", () => {
   beforeEach(() => vi.resetAllMocks());
-
   it("rejeita consulta sem usuário", async () => {
     expect((await request(app).get(`${base}/acessos`)).status).toBe(401);
   });
@@ -77,7 +76,7 @@ describe("Dashboard", () => {
     expect(res.status).toBe(200);
     expect(dashboardRepository.listarPaginas).toHaveBeenCalledWith(
       "teste",
-      ["/auth/ramais"],
+      ["/auth/ramais", "/auth/aniversariantes"],
       6,
     );
   });

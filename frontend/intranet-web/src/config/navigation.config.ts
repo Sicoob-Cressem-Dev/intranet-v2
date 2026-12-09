@@ -48,6 +48,7 @@ export const HOME_NAVIGATION = {
 export const AVAILABLE_ROUTES: ReadonlySet<string> = new Set([
   "/auth/home",
   "/auth/ramais",
+  "/auth/aniversariantes",
 ]);
 
 export const NAVIGATION_CONFIG = [
