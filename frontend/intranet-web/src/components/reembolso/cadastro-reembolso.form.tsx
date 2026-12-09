@@ -1,7 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, type FormEvent } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import {
   FaDownload,
   FaListAlt,
@@ -18,7 +24,7 @@ import {
   type DataTableColumn,
 } from "@/src/components/ui/data-table";
 import { FilterSelect } from "@/src/components/ui/filter-select";
-import { Modal } from "@/src/components/ui/modal";
+import { Modal, ModalSection } from "@/src/components/ui/modal";
 import { SectionCard } from "@/src/components/ui/section-card";
 import { SummaryCard } from "@/src/components/ui/summary-card";
 import { TextInput } from "@/src/components/ui/text-input";
@@ -28,6 +34,7 @@ import type {
   ReembolsoEdicao,
 } from "@/src/types/reembolso.types";
 import { baixarComprovanteReembolso } from "@/src/services/reembolso.service";
+import { formatarCpf } from "@/src/utils/cpf.utils";
 import { useCadastroReembolso } from "./hooks/use-cadastro-reembolso";
 import { ReembolsoTextArea } from "./reembolso-text-area";
 import {
@@ -307,6 +314,30 @@ export function CadastroReembolsoForm({
     },
   ];
 
+  function alterarCpf(event: ChangeEvent<HTMLInputElement>) {
+    const campo = event.currentTarget;
+    const { value: valor, selectionStart: posicao } = campo;
+    const formatado = formatarCpf(valor);
+    form.mudarCpf(valor);
+
+    if (posicao === null || valor === formatado) return;
+
+    let cursor = formatarCpf(valor.slice(0, posicao)).length;
+    if (
+      event.nativeEvent instanceof InputEvent &&
+      event.nativeEvent.inputType === "deleteContentForward" &&
+      /[.-]/.test(formatado.charAt(cursor))
+    ) {
+      cursor++;
+    }
+
+    requestAnimationFrame(() => {
+      if (document.activeElement === campo && campo.value === formatado) {
+        campo.setSelectionRange(cursor, cursor);
+      }
+    });
+  }
+
   function revisar(event: FormEvent) {
     event.preventDefault();
     form.setErro("");
@@ -378,12 +409,12 @@ export function CadastroReembolsoForm({
               <div className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
                 <TextInput
                   label="CPF do funcionário"
-                  value={form.cpf}
+                  value={formatarCpf(form.cpf)}
                   inputMode="numeric"
                   autoComplete="off"
-                  maxLength={11}
+                  placeholder="000.000.000-00"
                   required
-                  onChange={(e) => form.mudarCpf(e.target.value)}
+                  onChange={alterarCpf}
                 />
                 <Button
                   size="lg"
@@ -533,6 +564,8 @@ export function CadastroReembolsoForm({
         open={modalDespesa}
         onClose={() => setModalDespesa(false)}
         title={editando ? "Editar despesa" : "Adicionar despesa"}
+        appearance="intranet"
+        eyebrow="Reembolso de despesas"
         size="lg"
         footer={
           <>
@@ -552,123 +585,125 @@ export function CadastroReembolsoForm({
         <form
           id="despesa-reembolso"
           onSubmit={salvarDespesa}
-          className="grid gap-4 sm:grid-cols-2"
+          className="space-y-4"
         >
-          {erroDespesa && (
-            <div className="sm:col-span-2">
-              <Alert variant="error">{erroDespesa}</Alert>
+          {erroDespesa && <Alert variant="error">{erroDespesa}</Alert>}
+          <ModalSection title="Dados da despesa">
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              <label className="block space-y-1">
+                <span className={estilosReembolso.rotulo}>Tipo de despesa</span>
+                <FilterSelect
+                  label="Tipo de despesa"
+                  value={rascunho.tipo}
+                  onChange={(v) => setRascunho({ ...rascunho, tipo: v })}
+                  options={[
+                    { value: "", label: "Selecione" },
+                    ...(despesaOriginal?.tipo &&
+                    !opcoes.tiposDespesa.includes(despesaOriginal.tipo)
+                      ? [
+                          {
+                            value: despesaOriginal.tipo,
+                            label: despesaOriginal.tipo,
+                          },
+                        ]
+                      : []),
+                    ...opcoes.tiposDespesa.map((v) => ({ value: v, label: v })),
+                  ]}
+                />
+              </label>
+              {kms ? (
+                <div className="space-y-2">
+                  <TextInput
+                    label="Quilômetros percorridos"
+                    inputMode="decimal"
+                    value={rascunho.quilometros}
+                    required={!despesaOriginal?.dadosGravados}
+                    onChange={(e) =>
+                      setRascunho({ ...rascunho, quilometros: e.target.value })
+                    }
+                  />
+                  <p className="text-sm text-slate-600">
+                    Valor por km: {formatarReais(opcoes.valorKm)}
+                  </p>
+                  <TextInput
+                    label="Total da quilometragem"
+                    value={
+                      Number.isFinite(valor) && valor > 0
+                        ? formatarReais(valor)
+                        : ""
+                    }
+                    placeholder={formatarReais(0)}
+                    readOnly
+                  />
+                </div>
+              ) : (
+                <TextInput
+                  label="Valor da despesa (R$)"
+                  inputMode="numeric"
+                  placeholder={formatarReais(0)}
+                  value={rascunho.valor}
+                  required
+                  onChange={(e) => {
+                    const valor = formatarReaisDigitados(e.currentTarget.value);
+                    if (valor !== null)
+                      setRascunho((atual) => ({ ...atual, valor }));
+                  }}
+                />
+              )}
+              <div className="sm:col-span-2">
+                <ReembolsoTextArea
+                  label="Descrição da despesa"
+                  rows={3}
+                  required
+                  maxLength={kms ? 300 : 400}
+                  value={rascunho.descricao}
+                  onChange={(e) =>
+                    setRascunho({ ...rascunho, descricao: e.target.value })
+                  }
+                />
+              </div>
             </div>
-          )}
-          <label className="block space-y-1">
-            <span className={estilosReembolso.rotulo}>Tipo de despesa</span>
-            <FilterSelect
-              label="Tipo de despesa"
-              value={rascunho.tipo}
-              onChange={(v) => setRascunho({ ...rascunho, tipo: v })}
-              options={[
-                { value: "", label: "Selecione" },
-                ...(despesaOriginal?.tipo &&
-                !opcoes.tiposDespesa.includes(despesaOriginal.tipo)
-                  ? [
-                      {
-                        value: despesaOriginal.tipo,
-                        label: despesaOriginal.tipo,
-                      },
-                    ]
-                  : []),
-                ...opcoes.tiposDespesa.map((v) => ({ value: v, label: v })),
-              ]}
-            />
-          </label>
-          {kms ? (
-            <div className="space-y-2">
-              <TextInput
-                label="Quilômetros percorridos"
-                inputMode="decimal"
-                value={rascunho.quilometros}
-                required={!despesaOriginal?.dadosGravados}
-                onChange={(e) =>
-                  setRascunho({ ...rascunho, quilometros: e.target.value })
-                }
-              />
-              <p className="text-sm text-slate-600">
-                Valor por km: {formatarReais(opcoes.valorKm)}
+          </ModalSection>
+          <ModalSection title="Comprovante" tone="accent">
+            <div className="space-y-1">
+              <p id={ajudaComprovanteId} className={estilosReembolso.rotulo}>
+                Arquivo PDF, até 5 MB
               </p>
-              <TextInput
-                label="Total da quilometragem"
-                value={
-                  Number.isFinite(valor) && valor > 0
-                    ? formatarReais(valor)
-                    : ""
-                }
-                placeholder={formatarReais(0)}
-                readOnly
+              <input
+                key={`${editando ?? "nova"}-${modalDespesa}`}
+                ref={inputComprovante}
+                type="file"
+                accept="application/pdf,.pdf"
+                hidden
+                onChange={(event) => {
+                  const comprovante = event.currentTarget.files?.[0];
+                  if (comprovante)
+                    setRascunho((atual) => ({ ...atual, comprovante }));
+                  event.currentTarget.value = "";
+                }}
               />
+              <div className="grid items-start gap-2 sm:grid-cols-[auto_minmax(0,1fr)]">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  icon={<FaUpload />}
+                  aria-describedby={ajudaComprovanteId}
+                  onClick={() => inputComprovante.current?.click()}
+                >
+                  Selecionar PDF
+                </Button>
+                <span
+                  role="status"
+                  className={estilosReembolso.arquivoSelecionado}
+                >
+                  {rascunho.comprovante?.name ??
+                    (despesaOriginal?.temComprovante
+                      ? "PDF anterior mantido"
+                      : "Nenhum arquivo selecionado")}
+                </span>
+              </div>
             </div>
-          ) : (
-            <TextInput
-              label="Valor da despesa (R$)"
-              inputMode="numeric"
-              placeholder={formatarReais(0)}
-              value={rascunho.valor}
-              required
-              onChange={(e) => {
-                const valor = formatarReaisDigitados(e.currentTarget.value);
-                if (valor !== null)
-                  setRascunho((atual) => ({ ...atual, valor }));
-              }}
-            />
-          )}
-          <div className="sm:col-span-2">
-            <ReembolsoTextArea
-              label="Descrição da despesa"
-              rows={3}
-              required
-              maxLength={kms ? 300 : 400}
-              value={rascunho.descricao}
-              onChange={(e) =>
-                setRascunho({ ...rascunho, descricao: e.target.value })
-              }
-            />
-          </div>
-          <div className="space-y-1 sm:col-span-2">
-            <p id={ajudaComprovanteId} className={estilosReembolso.rotulo}>
-              Comprovante (PDF, até 5 MB)
-            </p>
-            <input
-              key={`${editando ?? "nova"}-${modalDespesa}`}
-              ref={inputComprovante}
-              type="file"
-              accept="application/pdf,.pdf"
-              hidden
-              onChange={(event) => {
-                const comprovante = event.currentTarget.files?.[0];
-                if (comprovante)
-                  setRascunho((atual) => ({ ...atual, comprovante }));
-                event.currentTarget.value = "";
-              }}
-            />
-            <div className="grid items-start gap-2 sm:grid-cols-[auto_minmax(0,1fr)]">
-              <Button
-                size="lg"
-                variant="outline"
-                icon={<FaUpload />}
-                aria-describedby={ajudaComprovanteId}
-                onClick={() => inputComprovante.current?.click()}
-              >
-                Selecionar PDF
-              </Button>
-              <span
-                role="status"
-                className={estilosReembolso.arquivoSelecionado}
-              >
-                {rascunho.comprovante?.name ??
-                  (despesaOriginal?.temComprovante
-                    ? "PDF anterior mantido"
-                    : "Nenhum arquivo selecionado")}
-              </span>
-            </div>
-          </div>
+          </ModalSection>
         </form>
       </Modal>
       <Modal
@@ -677,6 +712,8 @@ export function CadastroReembolsoForm({
           if (!form.salvando) setConfirmar(false);
         }}
         title={edicao ? "Confirmar reenvio" : "Confirmar solicitação"}
+        appearance="intranet"
+        eyebrow="Reembolso de despesas"
         footer={
           <>
             <Button
@@ -703,11 +740,13 @@ export function CadastroReembolsoForm({
           </>
         }
       >
-        <p className="text-sm text-slate-600">
-          {edicao ? "Reenviar" : "Enviar"} {form.despesas.length} despesa(s),
-          totalizando <strong>{formatarReais(form.total)}</strong>, para{" "}
-          <strong>{form.funcionario?.nome}</strong>?
-        </p>
+        <ModalSection>
+          <p className="text-sm text-slate-700">
+            {edicao ? "Reenviar" : "Enviar"} {form.despesas.length} despesa(s),
+            totalizando <strong>{formatarReais(form.total)}</strong>, para{" "}
+            <strong>{form.funcionario?.nome}</strong>?
+          </p>
+        </ModalSection>
       </Modal>
     </div>
   );

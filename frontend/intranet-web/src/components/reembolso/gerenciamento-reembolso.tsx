@@ -186,6 +186,8 @@ export function GerenciamentoReembolso({
           idDetalhe === null ? "Solicitação" : `Solicitação nº ${idDetalhe}`
         }
         size="xl"
+        appearance="intranet"
+        eyebrow="Reembolso de despesas"
         onClose={() => setIdDetalhe(null)}
       >
         {idDetalhe !== null && (

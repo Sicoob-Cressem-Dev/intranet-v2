@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { isAxiosError } from "axios";
 import { Alert } from "@/src/components/ui/alert";
 import { Button } from "@/src/components/ui/button";
-import { Modal } from "@/src/components/ui/modal";
+import { Modal, ModalSection } from "@/src/components/ui/modal";
 import { concluirReembolso } from "@/src/services/reembolso.service";
 import { formatarReais, mensagemReembolso } from "./reembolso.utils";
 
@@ -80,6 +80,8 @@ export function ReembolsoConclusao({
           if (!salvando) setConfirmando(false);
         }}
         title="Confirmar conclusão financeira"
+        appearance="intranet"
+        eyebrow="Reembolso de despesas"
         footer={
           <>
             <Button
@@ -101,10 +103,12 @@ export function ReembolsoConclusao({
           </>
         }
       >
-        <p className="text-sm text-slate-700">
-          Concluir a solicitação nº {id}, no valor de{" "}
-          <strong>{formatarReais(total)}</strong>?
-        </p>
+        <ModalSection>
+          <p className="text-sm text-slate-700">
+            Concluir a solicitação nº {id}, no valor de{" "}
+            <strong>{formatarReais(total)}</strong>?
+          </p>
+        </ModalSection>
       </Modal>
     </div>
   );

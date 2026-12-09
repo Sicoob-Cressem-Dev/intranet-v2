@@ -3,8 +3,7 @@ import { isAxiosError } from "axios";
 import { Alert } from "@/src/components/ui/alert";
 import { Button } from "@/src/components/ui/button";
 import { FilterSelect } from "@/src/components/ui/filter-select";
-import { Modal } from "@/src/components/ui/modal";
-import { SectionCard } from "@/src/components/ui/section-card";
+import { Modal, ModalSection } from "@/src/components/ui/modal";
 import { decidirReembolso } from "@/src/services/reembolso.service";
 import {
   etapasParecerReembolso,
@@ -79,7 +78,10 @@ export function ReembolsoDecisaoForm({
   }
 
   return (
-    <SectionCard title={`Parecer · ${etapasParecerReembolso[opcoes.etapa]}`}>
+    <ModalSection
+      title={`Parecer · ${etapasParecerReembolso[opcoes.etapa]}`}
+      tone="accent"
+    >
       <form onSubmit={revisar} className="space-y-4">
         {erro && (
           <Alert variant="error">
@@ -140,6 +142,8 @@ export function ReembolsoDecisaoForm({
           if (!salvando) setConfirmando(false);
         }}
         title="Confirmar decisão"
+        appearance="intranet"
+        eyebrow="Reembolso de despesas"
         footer={
           <>
             <Button
@@ -162,15 +166,17 @@ export function ReembolsoDecisaoForm({
           </>
         }
       >
-        {acao && (
-          <p className="text-sm font-semibold">
-            {rotuloAcao(acao, opcoes.etapa)} nº {id}
+        <ModalSection>
+          {acao && (
+            <p className="text-sm font-semibold">
+              {rotuloAcao(acao, opcoes.etapa)} nº {id}
+            </p>
+          )}
+          <p className="whitespace-pre-wrap wrap-anywhere text-sm text-slate-700">
+            {parecer.trim()}
           </p>
-        )}
-        <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-sm text-slate-700">
-          {parecer.trim()}
-        </p>
+        </ModalSection>
       </Modal>
-    </SectionCard>
+    </ModalSection>
   );
 }

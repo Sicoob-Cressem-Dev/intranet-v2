@@ -16,6 +16,7 @@ import type {
   ReembolsoEdicao,
   ReembolsoReenviado,
 } from "@/src/types/reembolso.types";
+import { normalizarCpf } from "@/src/utils/cpf.utils";
 import { mensagemReembolso, numeroDigitado } from "../reembolso.utils";
 
 const dadosVazios: DadosReembolso = {
@@ -106,8 +107,11 @@ export function useCadastroReembolso(edicao?: ReembolsoEdicao) {
   useEffect(() => () => buscaRef.current?.abort(), []);
 
   function mudarCpf(value: string) {
+    const novoCpf = normalizarCpf(value);
+    if (novoCpf === cpf) return;
+
     buscaRef.current?.abort();
-    setCpf(value.replace(/\D/g, "").slice(0, 11));
+    setCpf(novoCpf);
     setFuncionario(null);
     setBuscando(false);
     setDados((previous) => ({ ...previous, contaCorrente: "" }));

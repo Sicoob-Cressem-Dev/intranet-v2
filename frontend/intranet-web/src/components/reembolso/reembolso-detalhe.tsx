@@ -5,6 +5,7 @@ import { Alert } from "@/src/components/ui/alert";
 import { Button } from "@/src/components/ui/button";
 import { DataTable } from "@/src/components/ui/data-table";
 import { EmptyState } from "@/src/components/ui/empty-state";
+import { ModalSection } from "@/src/components/ui/modal";
 import {
   baixarComprovanteReembolso,
   carregarRelatorioReembolso,
@@ -263,9 +264,8 @@ function DetalheSolicitacao({ detalhe }: { detalhe: ReembolsoDetalhe }) {
 
   return (
     <div className="space-y-6">
-      <section className="space-y-3">
-        <h3 className="font-semibold text-slate-900">Dados da solicitação</h3>
-        <dl className="grid gap-4 rounded-2xl bg-slate-50 p-4 sm:grid-cols-2 md:grid-cols-3">
+      <ModalSection title="Dados da solicitação">
+        <dl className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           <CampoDetalhe label="Funcionário">{detalhe.nome}</CampoDetalhe>
           <CampoDetalhe label="CPF">
             <CpfReembolso final={detalhe.cpfFinal} />
@@ -298,12 +298,11 @@ function DetalheSolicitacao({ detalhe }: { detalhe: ReembolsoDetalhe }) {
             </CampoDetalhe>
           </div>
         </dl>
-      </section>
+      </ModalSection>
 
       {dadosBancarios && (
-        <section className="space-y-3">
-          <h3 className="font-semibold text-slate-900">Dados bancários</h3>
-          <dl className="grid gap-4 rounded-2xl bg-slate-50 p-4 sm:grid-cols-3">
+        <ModalSection title="Dados bancários" tone="accent">
+          <dl className="grid gap-4 sm:grid-cols-3">
             <CampoDetalhe label="Banco">{dadosBancarios.banco}</CampoDetalhe>
             <CampoDetalhe label="Agência">
               {dadosBancarios.agencia}
@@ -312,11 +311,10 @@ function DetalheSolicitacao({ detalhe }: { detalhe: ReembolsoDetalhe }) {
               {dadosBancarios.conta}
             </CampoDetalhe>
           </dl>
-        </section>
+        </ModalSection>
       )}
 
-      <section className="space-y-3">
-        <h3 className="font-semibold text-slate-900">Despesas</h3>
+      <ModalSection title="Despesas">
         {erroDownload && <Alert variant="error">{erroDownload}</Alert>}
         <DataTable
           data={detalhe.despesas}
@@ -365,14 +363,11 @@ function DetalheSolicitacao({ detalhe }: { detalhe: ReembolsoDetalhe }) {
         <p className="text-right text-sm text-slate-700">
           Total das despesas <strong>{formatarReais(detalhe.total)}</strong>
         </p>
-      </section>
+      </ModalSection>
 
       {pareceresRegistrados.length > 0 && (
-        <section className="space-y-3">
-          <h3 className="font-semibold text-slate-900">
-            Pareceres registrados
-          </h3>
-          <dl className="space-y-4 rounded-2xl bg-slate-50 p-4">
+        <ModalSection title="Pareceres registrados">
+          <dl className="space-y-4">
             {pareceresRegistrados.map((etapa) => (
               <CampoDetalhe key={etapa} label={etapasParecerReembolso[etapa]}>
                 {detalhe.pareceres[etapa]}
@@ -384,7 +379,7 @@ function DetalheSolicitacao({ detalhe }: { detalhe: ReembolsoDetalhe }) {
               </CampoDetalhe>
             ))}
           </dl>
-        </section>
+        </ModalSection>
       )}
     </div>
   );
