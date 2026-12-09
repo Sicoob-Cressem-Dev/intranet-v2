@@ -45,7 +45,7 @@ function CampoDetalhe({
   return (
     <div className="min-w-0">
       <dt className="text-xs font-semibold text-slate-600">{label}</dt>
-      <dd className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-900">
+      <dd className="mt-1 whitespace-pre-wrap wrap-break-word text-sm text-slate-900">
         {children ?? "—"}
       </dd>
     </div>
@@ -326,7 +326,7 @@ function DetalheSolicitacao({ detalhe }: { detalhe: ReembolsoDetalhe }) {
               key: "descricao",
               header: "Descrição",
               render: ({ descricao }) => (
-                <span className="whitespace-pre-wrap break-words">
+                <span className="whitespace-pre-wrap wrap-break-word">
                   {descricao || "—"}
                 </span>
               ),
