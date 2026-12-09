@@ -24,7 +24,6 @@ const envSchema = z.object({
   REEMBOLSO_DEBUG_EMAIL: z.string().trim().optional(),
   EMAIL_MODO_TESTE: flag,
   EMAIL_DESTINO_TESTE: z.string().trim().optional(),
-  EMAIL_ALLOWED_IPS: z.string().trim().optional(),
   TENANTID: z.string().trim().optional(),
   CLIENTID: z.string().trim().optional(),
   CLIENTSECRET: z.string().optional(),

@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { mkdtemp, readdir, rmdir, unlink } from "node:fs/promises";
-import { networkInterfaces, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import cookieParser from "cookie-parser";
 import cors from "cors";
@@ -120,13 +120,6 @@ async function iniciar() {
   const pasta = await mkdtemp(path.join(tmpdir(), "reembolso-manual-"));
   const segredo = randomBytes(32).toString("hex");
   const mensagens: MensagemSimulada[] = [];
-  const ips = Object.values(networkInterfaces())
-    .flatMap((interfaces) => interfaces ?? [])
-    .filter(
-      (interfaceRede) =>
-        interfaceRede.family === "IPv4" && !interfaceRede.internal,
-    )
-    .map((interfaceRede) => interfaceRede.address);
 
   Object.assign(
     process.env,
@@ -134,7 +127,6 @@ async function iniciar() {
       ORACLE_USER: "reembolso-teste",
       ORACLE_PASSWORD: "reembolso-teste",
       ORACLE_CONNECT_STRING: "reembolso-teste",
-      EMAIL_ALLOWED_IPS: ips.join(","),
       TENANTID: "reembolso-teste",
       CLIENTID: "reembolso-teste",
       CLIENTSECRET: "reembolso-teste",

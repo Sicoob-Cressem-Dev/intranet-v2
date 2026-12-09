@@ -1,4 +1,3 @@
-import { networkInterfaces } from "node:os";
 import { z } from "zod";
 import { env } from "../../config/env";
 
@@ -13,29 +12,9 @@ const respostaToken = z.object({ access_token: z.string().min(1) });
 
 const timeoutMs = 8_000;
 
-function validarHostDeEnvio() {
-  const liberados = new Set(
-    env.EMAIL_ALLOWED_IPS?.split(",")
-      .map((ip) => ip.trim())
-      .filter(Boolean),
-  );
-  const interfaces = Object.values(networkInterfaces()).flatMap(
-    (itens) => itens ?? [],
-  );
-  if (
-    !interfaces.some(
-      (rede) =>
-        rede.family === "IPv4" && !rede.internal && liberados.has(rede.address),
-    )
-  ) {
-    throw new Error("Host sem IP autorizado para envio de e-mail.");
-  }
-}
-
 export async function enviarEmails(mensagens: MensagemEmail[]) {
   if (!mensagens.length) return;
 
-  validarHostDeEnvio();
   const { TENANTID, CLIENTID, CLIENTSECRET, DEPARTAMENTBOX } = env;
   const remetente = z.email().safeParse(DEPARTAMENTBOX);
   if (

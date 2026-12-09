@@ -13,12 +13,6 @@ import {
   type ReembolsoContexto,
 } from "./reembolso.repository";
 
-vi.mock("node:os", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("node:os")>()),
-  networkInterfaces: () => ({
-    teste: [{ family: "IPv4", internal: false, address: "192.0.2.10" }],
-  }),
-}));
 vi.mock("./reembolso.repository", () => ({
   reembolsoRepository: { consultar: vi.fn(), transacionar: vi.fn() },
 }));
@@ -69,7 +63,6 @@ beforeEach(() => {
     REEMBOLSO_DEBUG_EMAIL: "",
     EMAIL_MODO_TESTE: false,
     EMAIL_DESTINO_TESTE: "",
-    EMAIL_ALLOWED_IPS: "192.0.2.10",
     TENANTID: "empresa.example",
     CLIENTID: "cliente-teste",
     CLIENTSECRET: "segredo-ficticio",
@@ -110,19 +103,16 @@ function mensagensGraph() {
 }
 
 describe("Notificações de reembolso", () => {
-  it("mantém o envio desativado por configuração e bloqueia host fora da lista", async () => {
+  it("envia somente quando as notificações estão ativadas", async () => {
     env.REEMBOLSO_NOTIFICACOES_ATIVAS = false;
     publicarNotificacaoReembolso({ tipo: "cadastro", id: 77 });
     await aguardarNotificacoesReembolso();
     expect(fetchSimulado).not.toHaveBeenCalled();
 
     env.REEMBOLSO_NOTIFICACOES_ATIVAS = true;
-    env.EMAIL_ALLOWED_IPS = "192.0.2.11";
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
     publicarNotificacaoReembolso({ tipo: "cadastro", id: 77 });
     await aguardarNotificacoesReembolso();
-    expect(fetchSimulado).not.toHaveBeenCalled();
-    expect(log).toHaveBeenCalledOnce();
+    expect(mensagensGraph()).toHaveLength(1);
   });
 
   it.each(["cadastro", "reenvio"] as const)(
