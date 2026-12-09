@@ -50,6 +50,12 @@ export const AVAILABLE_ROUTES: ReadonlySet<string> = new Set([
   "/auth/ramais",
 ]);
 
+export const HOME_SEARCH_ROUTES: ReadonlySet<string> = new Set([
+  ...AVAILABLE_ROUTES,
+  "/auth/solicitacao_reembolso",
+  "/auth/gerenciamento_reembolso",
+]);
+
 export const NAVIGATION_CONFIG = [
   {
     key: "agencia",
@@ -451,12 +457,12 @@ export const NAVIGATION_CONFIG = [
       },
       {
         label: "Gerenciamento de Reembolso",
-        href: "/auth/gerenciamento_reembolso_despesa",
+        href: "/auth/gerenciamento_reembolso",
         allowedGroups: GENERAL_ACCESS,
       },
       {
         label: "Solicitação de Reembolso",
-        href: "/auth/cadastro_reembolso_despesa",
+        href: "/auth/solicitacao_reembolso",
         allowedGroups: GENERAL_ACCESS,
       },
     ],

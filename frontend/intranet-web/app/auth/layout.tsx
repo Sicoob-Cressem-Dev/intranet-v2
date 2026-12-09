@@ -3,6 +3,7 @@ import { AuthProvider } from "@/src/contexts/auth.context";
 import { AuthGuard } from "@/src/components/auth/auth-guard";
 import { AppShell } from "@/src/components/layout/app-shell/app-shell";
 import { PageAccessTracker } from "@/src/components/layout/page-access-tracker";
+import { ReembolsoModoTeste } from "@/src/components/reembolso/reembolso-modo-teste";
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -11,11 +12,13 @@ interface AuthLayoutProps {
 export default function AuthLayout({ children }: AuthLayoutProps) {
   return (
     <AuthProvider>
-      <AuthGuard>
-        <PageAccessTracker />
+      <ReembolsoModoTeste>
+        <AuthGuard>
+          <PageAccessTracker />
 
-        <AppShell>{children}</AppShell>
-      </AuthGuard>
+          <AppShell>{children}</AppShell>
+        </AuthGuard>
+      </ReembolsoModoTeste>
     </AuthProvider>
   );
 }
