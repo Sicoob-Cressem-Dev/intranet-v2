@@ -54,6 +54,7 @@ const base = "/v1/dashboard";
 
 describe("Dashboard", () => {
   beforeEach(() => vi.resetAllMocks());
+
   it("rejeita consulta sem usuário", async () => {
     expect((await request(app).get(`${base}/acessos`)).status).toBe(401);
   });
@@ -76,7 +77,12 @@ describe("Dashboard", () => {
     expect(res.status).toBe(200);
     expect(dashboardRepository.listarPaginas).toHaveBeenCalledWith(
       "teste",
-      ["/auth/ramais", "/auth/aniversariantes"],
+      [
+        "/auth/ramais",
+        "/auth/aniversariantes",
+        "/auth/solicitacao_reembolso",
+        "/auth/gerenciamento_reembolso",
+      ],
       6,
     );
   });
@@ -114,11 +120,15 @@ describe("Dashboard", () => {
     ).toBe(403);
   });
 
-  it("não grava em testes", async () => {
+  it.each([
+    "/auth/ramais",
+    "/auth/solicitacao_reembolso",
+    "/auth/gerenciamento_reembolso",
+  ])("reconhece %s e desabilita a gravação em testes", async (pagina) => {
     const res = await request(app)
       .post(`${base}/paginas/acesso`)
       .set("x-test-user", "1")
-      .send({ pagina: "/auth/ramais" });
+      .send({ pagina });
     expect(res.body.registrado).toBe(false);
     expect(dashboardRepository.registrarPagina).not.toHaveBeenCalled();
   });

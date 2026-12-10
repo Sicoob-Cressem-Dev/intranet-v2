@@ -5,7 +5,18 @@ import { dashboardRepository } from "./dashboard.repository";
 
 const paginas = [
   { href: "/auth/ramais", grupos: [AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO] },
-  { href: "/auth/aniversariantes", grupos: [AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO] },
+  {
+    href: "/auth/aniversariantes",
+    grupos: [AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO],
+  },
+  {
+    href: "/auth/solicitacao_reembolso",
+    grupos: [AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO],
+  },
+  {
+    href: "/auth/gerenciamento_reembolso",
+    grupos: [AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO],
+  },
 ];
 
 export function paginasPermitidas(user: AuthTokenPayload) {

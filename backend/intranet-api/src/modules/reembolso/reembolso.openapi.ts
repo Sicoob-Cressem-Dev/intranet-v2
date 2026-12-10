@@ -348,7 +348,7 @@ export const reembolsoOpenApiPaths = {
       tags: ["Reembolso"],
       summary: "Cadastrar solicitação e despesas em uma transação",
       security,
-      description: `${acessoCadastro} A origem da requisição deve ser autorizada. O autor vem da sessão. Nome do beneficiário, banco, agência e status vêm do servidor. Os comprovantes seguem a ordem das despesas. O backend recalcula KMS.`,
+      description: `${acessoCadastro} A origem da requisição deve ser autorizada. O autor vem da sessão e pode indicar outro funcionário ativo como beneficiário. Na busca de beneficiário, a conta cadastrada é visível apenas ao titular e ao Financeiro. Nome do beneficiário, banco, agência e status vêm do servidor. Os comprovantes seguem a ordem das despesas. O backend recalcula KMS.`,
       requestBody: {
         required: true,
         content: {

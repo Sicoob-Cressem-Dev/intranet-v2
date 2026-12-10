@@ -39,10 +39,31 @@ const funcionarioSelect = `
   LEFT JOIN DBACRESSEM.CARGO_GERENTES_SICOOB_CRESSEM c ON c.ID_CARGO = f.ID_CARGO
   WHERE f.SN_ATIVO = 1`;
 
+async function bloquearReservaReembolso(
+  connection: oracledb.Connection,
+  tabela: "DESPESA_SOLICITADA" | "SOLICITACAO_REEMBOLSO_DESPESA",
+) {
+  try {
+    await connection.execute(
+      `LOCK TABLE DBACRESSEM.${tabela} IN EXCLUSIVE MODE WAIT 5`,
+    );
+  } catch (erro) {
+    if (
+      erro instanceof Error &&
+      "errorNum" in erro &&
+      [54, 30006].includes(Number(erro.errorNum))
+    )
+      throw new AppError(
+        503,
+        "Há outra gravação de reembolso em andamento. Tente novamente.",
+      );
+
+    throw erro;
+  }
+}
+
 async function reservarIdDespesa(connection: oracledb.Connection) {
-  await connection.execute(
-    "LOCK TABLE DBACRESSEM.DESPESA_SOLICITADA IN EXCLUSIVE MODE WAIT 5",
-  );
+  await bloquearReservaReembolso(connection, "DESPESA_SOLICITADA");
   const next = await connection.execute<{ ID: number }>(
     "SELECT NVL(MAX(ID_DESPESA_SOLICITADA), 0) + 1 ID FROM DBACRESSEM.DESPESA_SOLICITADA",
     {},
@@ -222,10 +243,10 @@ function contexto(connection: oracledb.Connection) {
     },
 
     async inserir(pedido: PedidoReembolso): Promise<ReembolsoCriado> {
-      // O schema legado usa MAX+1. O bloqueio serializa os cadastros desta API
-      // sem pressupor uma sequence/identity inexistente no material disponível.
-      await connection.execute(
-        "LOCK TABLE DBACRESSEM.SOLICITACAO_REEMBOLSO_DESPESA IN EXCLUSIVE MODE WAIT 5",
+      // O legado informa IDs explícitos e as identidades estão atrás dos IDs gravados.
+      await bloquearReservaReembolso(
+        connection,
+        "SOLICITACAO_REEMBOLSO_DESPESA",
       );
       const firstExpenseId = await reservarIdDespesa(connection);
       const next = await connection.execute<{ ID: number }>(

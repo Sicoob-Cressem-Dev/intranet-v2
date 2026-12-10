@@ -11,6 +11,8 @@ O módulo permite cadastrar, acompanhar e concluir solicitações com despesas e
 5. Solicitação e despesas são gravadas na mesma conexão/transação Oracle com situação `Pendente Financeiro`. O autor é obtido exclusivamente da sessão; o cliente não escolhe autor, nome do beneficiário, status, banco ou agência.
 6. A confirmação permanece no cadastro e mostra o número da solicitação, o total efetivamente gravado e os downloads dos comprovantes. **Ver no Gerenciamento** abre os detalhes da solicitação cadastrada.
 
+O cadastro, inclusive em nome de outro funcionário ativo, exige sessão nos grupos Suporte ou Todo Mundo. É a regra de delegação preservada do legado. O CPF identifica o beneficiário e a sessão identifica o autor. O grupo Financeiro concede acesso à conta na consulta autorizada, e o acesso ao cadastro continua sujeito aos grupos da rota. A correção segue a autorização do beneficiário ou da Secretaria dentro de seu escopo.
+
 O valor de KMS é centralizado em `reembolso.rules.ts`, em centavos: 77 centavos por quilômetro. O frontend recebe o parâmetro para exibir uma previsão; o servidor recalcula e arredonda para centavos. O cálculo e a escala hierárquica foram obtidos do módulo anterior em `C:\Intranet-Cressem`, sem reutilizar sua estrutura monolítica.
 
 ## Backend e contratos
@@ -38,9 +40,11 @@ O cadastro aceita de 1 a 20 despesas. Cada novo comprovante deve ser um PDF de a
 
 ## Persistência e arquivos
 
-São utilizados os objetos existentes `SOLICITACAO_REEMBOLSO_DESPESA`, `DESPESA_SOLICITADA`, `FUNCIONARIOS_SICOOB_CRESSEM`, `CARGO_GERENTES_SICOOB_CRESSEM`, `CIDADES` e `TIPO_DESPESA`, do schema `DBACRESSEM`. Não são criadas tabelas ou sequences.
+São utilizados os objetos existentes `SOLICITACAO_REEMBOLSO_DESPESA`, `DESPESA_SOLICITADA`, `FUNCIONARIOS_SICOOB_CRESSEM`, `CARGO_GERENTES_SICOOB_CRESSEM`, `CIDADES` e `TIPO_DESPESA`, do schema `DBACRESSEM`.
 
-O material anterior gera IDs com `MAX+1`. Nesta API, bloqueios exclusivos com espera limitada serializam a reserva dos IDs e a gravação. Essa estratégia precisa ser homologada quanto a permissões, concorrência e coexistência com a aplicação anterior; não é uma validação do schema real nem uma migração de seu mecanismo de IDs.
+O legado ainda grava IDs explícitos com `MAX + 1`. As duas tabelas têm identidades `BY DEFAULT`, e as posições dos respectivos geradores no Oracle consultado estão abaixo dos maiores IDs gravados. A V2 mantém bloqueios exclusivos com espera de até cinco segundos para serializar as reservas dentro de suas transações. Se a espera exceder o limite, o cliente recebe HTTP 503. A troca para identidades exige alinhar os geradores e coordenar a transição com todos os gravadores, incluindo o legado, que pode calcular um ID antes da aquisição do bloqueio.
+
+O cadastro e o reenvio recebem até dois lotes simultâneos por instância em staging temporário privado. Um lote pode conter até 20 PDFs de 5 MB, conforme as regras do módulo. A API verifica os cabeçalhos e lê um arquivo por vez para gravá-lo no SMB. A pasta temporária é removida ao finalizar a requisição, inclusive em erro. Ao atingir o limite de lotes ativos, a API responde com HTTP 429.
 
 O Reembolso usa o serviço compartilhado `criarArmazenamentoSmb("REEMBOLSO_DESPESA")` para gravar diretamente em `CRM\REEMBOLSO_DESPESA\<NOME DO FUNCIONÁRIO>\<DD-MM-AAAA_HH-MM>`, no compartilhamento definido por `SMB_SERVER` e `SMB_SHARE`. O nome vem do cadastro do beneficiário e as pastas usam a data e hora de abertura no horário de São Paulo. Novos comprovantes enviados em correções usam o horário da abertura original. O Oracle guarda o caminho UNC na coluna `DESPESA_SOLICITADA.COMPROVANTE`, e os comprovantes anteriores continuam acessíveis pelos caminhos gravados. Se o SMB estiver indisponível, a gravação falha sem criar cópia local.
 
@@ -60,7 +64,7 @@ Para disponibilizar comprovantes antigos de outra raiz, configure `REEMBOLSO_COM
 | Gerenciamento de Reembolso | `/auth/gerenciamento_reembolso`               |
 | Relatório de Reembolso     | `/auth/gerenciamento_reembolso/impressao/:id` |
 
-Solicitação e Gerenciamento aparecem na busca da Home para os grupos autorizados. As páginas podem ser acessadas pelo endereço direto e ficam fora de `AVAILABLE_ROUTES` até a homologação para publicação no menu. Os links anteriores de cadastro, gerenciamento e impressão redirecionam para as novas URLs e preservam parâmetros como `?solicitacao=123`.
+Solicitação e Gerenciamento aparecem na busca da Home para os grupos autorizados e são aceitos pelo rastreamento do Dashboard quando `ACCESS_LOG_ENABLED=true`. O rastreamento usa os caminhos das páginas. Os links anteriores de cadastro, gerenciamento e impressão redirecionam para as URLs atuais e preservam parâmetros como `?solicitacao=123`.
 
 O gerenciamento usa a API de consulta para listar solicitações com filtros e paginação e exibir indicadores clicáveis.
 
@@ -125,7 +129,7 @@ O guia recebido cita `.env.example`, mas esse arquivo não estava presente na c�
 
 ### Testar as telas e os e-mails manualmente
 
-As páginas de Solicitação e Gerenciamento exibem o seletor de perfis fictícios quando o frontend está conectado à API local de teste do Reembolso. O assunto, os destinatários e o corpo em HTML gerados pelo serviço aparecem na prévia de e-mails do painel local. Os dados do teste ficam em memória e os comprovantes são gravados em uma pasta temporária.
+O layout das rotas do próprio módulo exibe o seletor de perfis fictícios nas páginas de Solicitação e Gerenciamento quando o frontend está conectado à API local de teste do Reembolso. O assunto, os destinatários e o corpo em HTML gerados pelo serviço aparecem na prévia de e-mails do painel local. Os dados do simulador ficam em memória e os comprovantes são gravados em uma pasta temporária.
 
 No primeiro CMD, inicie o painel e a API local de teste:
 
