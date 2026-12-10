@@ -49,6 +49,8 @@ export const AVAILABLE_ROUTES: ReadonlySet<string> = new Set([
   "/auth/home",
   "/auth/ramais",
   "/auth/aniversariantes",
+  "/auth/solicitacao_patrocinio",
+  "/auth/gerenciamento_patrocinio",
 ]);
 
 export const HOME_SEARCH_ROUTES: ReadonlySet<string> = new Set([
@@ -185,13 +187,13 @@ export const NAVIGATION_CONFIG = [
     section: "Gestão e Comunicação",
     children: [
       {
-        label: "Gerenciador de Patrocínio",
-        href: "/auth/gerenciamento_participacao",
+        label: "Gerenciamento de Patrocínio",
+        href: "/auth/gerenciamento_patrocinio",
         allowedGroups: GENERAL_ACCESS,
       },
       {
         label: "Solicitação de Patrocínio",
-        href: "/auth/solicitacao_participacao",
+        href: "/auth/solicitacao_patrocinio",
         allowedGroups: GENERAL_ACCESS,
       },
     ],

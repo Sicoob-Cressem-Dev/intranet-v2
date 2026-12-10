@@ -80,6 +80,8 @@ describe("Dashboard", () => {
       [
         "/auth/ramais",
         "/auth/aniversariantes",
+        "/auth/solicitacao_patrocinio",
+        "/auth/gerenciamento_patrocinio",
         "/auth/solicitacao_reembolso",
         "/auth/gerenciamento_reembolso",
       ],
@@ -122,6 +124,8 @@ describe("Dashboard", () => {
 
   it.each([
     "/auth/ramais",
+    "/auth/solicitacao_patrocinio",
+    "/auth/gerenciamento_patrocinio",
     "/auth/solicitacao_reembolso",
     "/auth/gerenciamento_reembolso",
   ])("reconhece %s e desabilita a gravação em testes", async (pagina) => {

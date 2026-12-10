@@ -10,6 +10,14 @@ const paginas = [
     grupos: [AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO],
   },
   {
+    href: "/auth/solicitacao_patrocinio",
+    grupos: [AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO],
+  },
+  {
+    href: "/auth/gerenciamento_patrocinio",
+    grupos: [AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO],
+  },
+  {
     href: "/auth/solicitacao_reembolso",
     grupos: [AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO],
   },

@@ -1,3 +1,4 @@
+import { patrocinioOpenApiPaths } from "../modules/patrocinio/patrocinio.openapi";
 import { reembolsoOpenApiPaths } from "../modules/reembolso/reembolso.openapi";
 
 const cookieSecurity = [{ cookieAuth: [] }];
@@ -62,6 +63,10 @@ export const openApiDocument = {
       name: "Reembolso",
       description:
         "Solicitações de reembolso, comprovantes e pareceres. Operações de gravação exigem a origem autorizada da Intranet, verificada pelo Origin ou Referer.",
+    },
+    {
+      name: "Patrocínio",
+      description: "Cadastro e gerenciamento de solicitações de patrocínio",
     },
   ],
 
@@ -196,6 +201,7 @@ export const openApiDocument = {
 
   paths: {
     ...reembolsoOpenApiPaths,
+    ...patrocinioOpenApiPaths,
     "/health": {
       get: {
         tags: ["Sistema"],
