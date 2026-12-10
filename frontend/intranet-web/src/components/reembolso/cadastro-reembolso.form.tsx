@@ -8,14 +8,7 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import {
-  FaDownload,
-  FaListAlt,
-  FaPencilAlt,
-  FaPlus,
-  FaTrashAlt,
-  FaUpload,
-} from "react-icons/fa";
+import { FaListAlt, FaPencilAlt, FaPlus, FaTrashAlt } from "react-icons/fa";
 import { useMe } from "@/src/hooks/use-me";
 import { Alert } from "@/src/components/ui/alert";
 import { Button } from "@/src/components/ui/button";
@@ -30,30 +23,14 @@ import { SummaryCard } from "@/src/components/ui/summary-card";
 import { TextInput } from "@/src/components/ui/text-input";
 import type {
   DespesaReembolso,
-  ReembolsoCriado,
   ReembolsoEdicao,
 } from "@/src/types/reembolso.types";
-import { baixarComprovanteReembolso } from "@/src/services/reembolso.service";
 import { formatarCpf } from "@/src/utils/cpf.utils";
 import { useCadastroReembolso } from "./hooks/use-cadastro-reembolso";
 import { ReembolsoTextArea } from "./reembolso-text-area";
-import {
-  formatarReais,
-  formatarReaisDigitados,
-  hojeLocal,
-  mensagemReembolso,
-  numeroDigitado,
-  reaisDigitados,
-} from "./reembolso.utils";
-import { estilosReembolso } from "./reembolso-ui.styles";
-
-const rascunhoVazio = {
-  tipo: "",
-  descricao: "",
-  valor: "",
-  quilometros: "",
-  comprovante: null as File | null,
-};
+import { formatarReais, hojeLocal } from "./reembolso.utils";
+import { ReembolsoCadastroConcluido } from "./reembolso-cadastro-concluido";
+import { ReembolsoDespesaModal } from "./reembolso-despesa-modal";
 
 export function CadastroReembolsoForm({
   edicao,
@@ -68,21 +45,13 @@ export function CadastroReembolsoForm({
   const form = useCadastroReembolso(edicao);
   const { resultado } = form;
   const { me } = useMe();
-  const [modalDespesa, setModalDespesa] = useState(false);
-  const [editando, setEditando] = useState<string | null>(null);
-  const [rascunho, setRascunho] = useState(rascunhoVazio);
-  const [erroDespesa, setErroDespesa] = useState("");
+  const [despesaEmEdicao, setDespesaEmEdicao] =
+    useState<DespesaReembolso | null>();
   const [confirmar, setConfirmar] = useState(false);
-  const [baixando, setBaixando] = useState<number | null>(null);
   const ultimaDespesaNova = useRef(0);
-  const inputComprovante = useRef<HTMLInputElement>(null);
-  const ajudaComprovanteId = useId();
   const ajudaContaId = useId();
   const contaDeTerceiroProtegida = form.funcionario?.contaCorrente === null;
   const opcoes = form.opcoes;
-  const despesaOriginal = form.despesas.find(
-    (despesa) => despesa.id === editando,
-  );
 
   if (form.erroCarga)
     return (
@@ -97,18 +66,6 @@ export function CadastroReembolsoForm({
         Carregando os dados do cadastro...
       </p>
     );
-
-  async function baixar(despesa: ReembolsoCriado["despesas"][number]) {
-    if (!form.resultado) return;
-    setBaixando(despesa.id);
-    try {
-      await baixarComprovanteReembolso(form.resultado.id, despesa);
-    } catch (error) {
-      form.setErro(mensagemReembolso(error));
-    } finally {
-      setBaixando(null);
-    }
-  }
 
   if (resultado && !("despesas" in resultado)) {
     return (
@@ -125,134 +82,18 @@ export function CadastroReembolsoForm({
 
   if (resultado)
     return (
-      <div className="space-y-6">
-        <Alert variant="success">
-          Solicitação #{resultado.id} cadastrada com sucesso. Situação:{" "}
-          {resultado.status}.
-        </Alert>
-        {form.erro && <Alert variant="error">{form.erro}</Alert>}
-        <SummaryCard
-          title="Total solicitado"
-          value={formatarReais(resultado.total)}
-        />
-        <SectionCard title="Comprovantes da solicitação">
-          <ul className="space-y-2">
-            {resultado.despesas.map((d) => (
-              <li key={d.id}>
-                <Button
-                  variant="outline"
-                  icon={<FaDownload />}
-                  loading={baixando === d.id}
-                  onClick={() => void baixar(d)}
-                >
-                  {d.nomeComprovante}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </SectionCard>
-        <div className="flex flex-wrap gap-3">
-          <Button onClick={form.novo}>Cadastrar outra solicitação</Button>
-          <Button
-            variant="outline"
-            onClick={() =>
-              router.push(
-                `/auth/gerenciamento_reembolso?solicitacao=${encodeURIComponent(resultado.id)}`,
-              )
-            }
-          >
-            Ver no Gerenciamento
-          </Button>
-        </div>
-      </div>
+      <ReembolsoCadastroConcluido resultado={resultado} onNovo={form.novo} />
     );
 
-  const kms = rascunho.tipo === "KMS";
-  const quantidade = numeroDigitado(rascunho.quilometros);
-  const valorInformado = reaisDigitados(rascunho.valor);
-  const descricao = rascunho.descricao.trim();
-  const dadosGravados = Boolean(
-    despesaOriginal?.dadosGravados &&
-    rascunho.tipo === despesaOriginal.tipo &&
-    descricao === despesaOriginal.descricao.trim() &&
-    (kms
-      ? rascunho.quilometros === String(despesaOriginal.quilometros ?? "")
-      : valorInformado === despesaOriginal.valor),
-  );
-  const valor =
-    dadosGravados && despesaOriginal
-      ? despesaOriginal.valor
-      : kms
-        ? Math.round(
-            (Math.round(quantidade * 100) * Math.round(opcoes.valorKm * 100)) /
-              100,
-          ) / 100
-        : valorInformado;
-
-  function abrirDespesa(despesa?: DespesaReembolso) {
-    setEditando(despesa?.id ?? null);
-    setRascunho(
-      despesa
-        ? {
-            tipo: despesa.tipo,
-            descricao: despesa.descricao,
-            valor: formatarReais(despesa.valor),
-            quilometros:
-              despesa.quilometros === undefined
-                ? ""
-                : String(despesa.quilometros),
-            comprovante: despesa.comprovante,
-          }
-        : rascunhoVazio,
+  function salvarDespesa(dados: Omit<DespesaReembolso, "id">) {
+    const id = despesaEmEdicao?.id ?? `nova-${++ultimaDespesaNova.current}`;
+    const item = { ...dados, id };
+    form.setDespesas((anteriores) =>
+      despesaEmEdicao
+        ? anteriores.map((despesa) => (despesa.id === id ? item : despesa))
+        : [...anteriores, item],
     );
-    setErroDespesa("");
-    setModalDespesa(true);
-  }
-
-  function salvarDespesa(event: FormEvent) {
-    event.preventDefault();
-    const file = rascunho.comprovante;
-    if (
-      !rascunho.tipo ||
-      !descricao ||
-      !Number.isFinite(valor) ||
-      valor <= 0 ||
-      (kms &&
-        !dadosGravados &&
-        (!Number.isFinite(quantidade) || quantidade <= 0))
-    ) {
-      setErroDespesa(
-        "Informe o tipo, a descrição e um valor ou quilometragem maior que zero, com até duas casas decimais.",
-      );
-      return;
-    }
-    if (
-      file
-        ? !file.size ||
-          file.size > opcoes!.maxComprovanteBytes ||
-          file.type !== "application/pdf"
-        : !despesaOriginal?.temComprovante
-    ) {
-      setErroDespesa("Anexe um comprovante PDF com conteúdo e até 5 MB.");
-      return;
-    }
-    const item: DespesaReembolso = {
-      id: editando ?? `nova-${++ultimaDespesaNova.current}`,
-      tipo: rascunho.tipo,
-      descricao,
-      valor,
-      quilometros: kms && Number.isFinite(quantidade) ? quantidade : undefined,
-      comprovante: file,
-      idPersistido: despesaOriginal?.idPersistido,
-      temComprovante: despesaOriginal?.temComprovante,
-      dadosGravados,
-    };
-    form.setDespesas((previous) =>
-      editando
-        ? previous.map((d) => (d.id === editando ? item : d))
-        : [...previous, item],
-    );
-    setModalDespesa(false);
+    setDespesaEmEdicao(undefined);
   }
 
   const columns: DataTableColumn<DespesaReembolso>[] = [
@@ -294,7 +135,7 @@ export function CadastroReembolsoForm({
             icon={<FaPencilAlt />}
             aria-label={`Editar despesa ${d.tipo}`}
             disabled={form.salvando}
-            onClick={() => abrirDespesa(d)}
+            onClick={() => setDespesaEmEdicao(d)}
           />
           <Button
             variant="danger"
@@ -365,7 +206,7 @@ export function CadastroReembolsoForm({
   }
 
   return (
-    <div className={estilosReembolso.pagina}>
+    <div className="min-w-0">
       <form onSubmit={revisar} className="space-y-6">
         {form.erro && <Alert variant="error">{form.erro}</Alert>}
         {edicao?.parecerFinanceiro && (
@@ -429,6 +270,7 @@ export function CadastroReembolsoForm({
                 label="Nome do funcionário"
                 value={form.funcionario?.nome ?? ""}
                 readOnly
+                className="read-only:bg-slate-50"
               />
             </div>
           </SectionCard>
@@ -451,8 +293,18 @@ export function CadastroReembolsoForm({
                 required
                 onChange={(e) => form.atualizar("dataVolta", e.target.value)}
               />
-              <TextInput label="Banco" value={opcoes.banco} readOnly />
-              <TextInput label="Agência" value={opcoes.agencia} readOnly />
+              <TextInput
+                label="Banco"
+                value={opcoes.banco}
+                readOnly
+                className="read-only:bg-slate-50"
+              />
+              <TextInput
+                label="Agência"
+                value={opcoes.agencia}
+                readOnly
+                className="read-only:bg-slate-50"
+              />
               <div className="space-y-1">
                 <TextInput
                   label="Conta corrente"
@@ -473,7 +325,9 @@ export function CadastroReembolsoForm({
                 )}
               </div>
               <label className="block space-y-1">
-                <span className={estilosReembolso.rotulo}>Cidade</span>
+                <span className="block text-xs font-semibold text-slate-600">
+                  Cidade
+                </span>
                 <FilterSelect
                   label="Cidade"
                   value={form.dados.cidade}
@@ -519,7 +373,7 @@ export function CadastroReembolsoForm({
                 size="lg"
                 icon={<FaPlus />}
                 disabled={form.despesas.length >= opcoes.maxDespesas}
-                onClick={() => abrirDespesa()}
+                onClick={() => setDespesaEmEdicao(null)}
               >
                 Adicionar despesa
               </Button>
@@ -560,152 +414,14 @@ export function CadastroReembolsoForm({
           </div>
         </fieldset>
       </form>
-      <Modal
-        open={modalDespesa}
-        onClose={() => setModalDespesa(false)}
-        title={editando ? "Editar despesa" : "Adicionar despesa"}
-        appearance="intranet"
-        eyebrow="Reembolso de despesas"
-        size="lg"
-        footer={
-          <>
-            <Button
-              size="lg"
-              variant="outline"
-              onClick={() => setModalDespesa(false)}
-            >
-              Cancelar
-            </Button>
-            <Button size="lg" type="submit" form="despesa-reembolso">
-              {editando ? "Salvar despesa" : "Adicionar despesa"}
-            </Button>
-          </>
-        }
-      >
-        <form
-          id="despesa-reembolso"
-          onSubmit={salvarDespesa}
-          className="space-y-4"
-        >
-          {erroDespesa && <Alert variant="error">{erroDespesa}</Alert>}
-          <ModalSection title="Dados da despesa">
-            <div className="grid items-start gap-4 sm:grid-cols-2">
-              <label className="block space-y-1">
-                <span className={estilosReembolso.rotulo}>Tipo de despesa</span>
-                <FilterSelect
-                  label="Tipo de despesa"
-                  value={rascunho.tipo}
-                  onChange={(v) => setRascunho({ ...rascunho, tipo: v })}
-                  options={[
-                    { value: "", label: "Selecione" },
-                    ...(despesaOriginal?.tipo &&
-                    !opcoes.tiposDespesa.includes(despesaOriginal.tipo)
-                      ? [
-                          {
-                            value: despesaOriginal.tipo,
-                            label: despesaOriginal.tipo,
-                          },
-                        ]
-                      : []),
-                    ...opcoes.tiposDespesa.map((v) => ({ value: v, label: v })),
-                  ]}
-                />
-              </label>
-              {kms ? (
-                <div className="space-y-2">
-                  <TextInput
-                    label="Quilômetros percorridos"
-                    inputMode="decimal"
-                    value={rascunho.quilometros}
-                    required={!despesaOriginal?.dadosGravados}
-                    onChange={(e) =>
-                      setRascunho({ ...rascunho, quilometros: e.target.value })
-                    }
-                  />
-                  <p className="text-sm text-slate-600">
-                    Valor por km: {formatarReais(opcoes.valorKm)}
-                  </p>
-                  <TextInput
-                    label="Total da quilometragem"
-                    value={
-                      Number.isFinite(valor) && valor > 0
-                        ? formatarReais(valor)
-                        : ""
-                    }
-                    placeholder={formatarReais(0)}
-                    readOnly
-                  />
-                </div>
-              ) : (
-                <TextInput
-                  label="Valor da despesa (R$)"
-                  inputMode="numeric"
-                  placeholder={formatarReais(0)}
-                  value={rascunho.valor}
-                  required
-                  onChange={(e) => {
-                    const valor = formatarReaisDigitados(e.currentTarget.value);
-                    if (valor !== null)
-                      setRascunho((atual) => ({ ...atual, valor }));
-                  }}
-                />
-              )}
-              <div className="sm:col-span-2">
-                <ReembolsoTextArea
-                  label="Descrição da despesa"
-                  rows={3}
-                  required
-                  maxLength={kms ? 300 : 400}
-                  value={rascunho.descricao}
-                  onChange={(e) =>
-                    setRascunho({ ...rascunho, descricao: e.target.value })
-                  }
-                />
-              </div>
-            </div>
-          </ModalSection>
-          <ModalSection title="Comprovante" tone="accent">
-            <div className="space-y-1">
-              <p id={ajudaComprovanteId} className={estilosReembolso.rotulo}>
-                Arquivo PDF, até 5 MB
-              </p>
-              <input
-                key={`${editando ?? "nova"}-${modalDespesa}`}
-                ref={inputComprovante}
-                type="file"
-                accept="application/pdf,.pdf"
-                hidden
-                onChange={(event) => {
-                  const comprovante = event.currentTarget.files?.[0];
-                  if (comprovante)
-                    setRascunho((atual) => ({ ...atual, comprovante }));
-                  event.currentTarget.value = "";
-                }}
-              />
-              <div className="grid items-start gap-2 sm:grid-cols-[auto_minmax(0,1fr)]">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  icon={<FaUpload />}
-                  aria-describedby={ajudaComprovanteId}
-                  onClick={() => inputComprovante.current?.click()}
-                >
-                  Selecionar PDF
-                </Button>
-                <span
-                  role="status"
-                  className={estilosReembolso.arquivoSelecionado}
-                >
-                  {rascunho.comprovante?.name ??
-                    (despesaOriginal?.temComprovante
-                      ? "PDF anterior mantido"
-                      : "Nenhum arquivo selecionado")}
-                </span>
-              </div>
-            </div>
-          </ModalSection>
-        </form>
-      </Modal>
+      {despesaEmEdicao !== undefined && (
+        <ReembolsoDespesaModal
+          despesaOriginal={despesaEmEdicao}
+          opcoes={opcoes}
+          onClose={() => setDespesaEmEdicao(undefined)}
+          onSalvar={salvarDespesa}
+        />
+      )}
       <Modal
         open={confirmar}
         onClose={() => {

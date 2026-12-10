@@ -1,5 +1,6 @@
 import {
   AVAILABLE_ROUTES,
+  HOME_SEARCH_ROUTES,
   NAVIGATION_CONFIG,
 } from "@/src/config/navigation.config";
 import { SCREEN_METADATA } from "@/src/config/screen-metadata.config";
@@ -41,8 +42,11 @@ export function getAvailableScreens(
 export function findAvailableScreen(
   href: string,
   userGroups: readonly string[],
+  routes = AVAILABLE_ROUTES,
 ): NavigationScreen | undefined {
-  return getAvailableScreens(userGroups).find((screen) => screen.href === href);
+  return getAvailableScreens(userGroups, routes).find(
+    (screen) => screen.href === href,
+  );
 }
 
 export function searchScreens(
@@ -85,7 +89,10 @@ export function getFrequentScreens(
   limit = 6,
 ) {
   const available = new Map(
-    getAvailableScreens(userGroups).map((screen) => [screen.href, screen]),
+    getAvailableScreens(userGroups, HOME_SEARCH_ROUTES).map((screen) => [
+      screen.href,
+      screen,
+    ]),
   );
   const seen = new Set<string>();
   return pages

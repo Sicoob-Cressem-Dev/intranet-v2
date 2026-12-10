@@ -98,6 +98,19 @@ describe("Transação Oracle do reembolso", () => {
     expect(connection.close).toHaveBeenCalledTimes(1);
   });
 
+  it("sinaliza concorrência quando a reserva expira e encerra a transação", async () => {
+    connection.execute.mockRejectedValueOnce(
+      Object.assign(new Error("ORA-00054"), { errorNum: 54 }),
+    );
+
+    await expect(
+      reembolsoRepository.transacionar((ctx) => ctx.inserir(pedido)),
+    ).rejects.toMatchObject({ statusCode: 503 });
+    expect(connection.executeMany).not.toHaveBeenCalled();
+    expect(connection.commit).not.toHaveBeenCalled();
+    expect(connection.rollback).toHaveBeenCalledOnce();
+  });
+
   it("grava a conclusão com data do Oracle e limpa o contexto após o commit", async () => {
     const auditoria = {
       login: "FIN.TESTE",

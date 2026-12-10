@@ -1,4 +1,4 @@
-import { open } from "node:fs/promises";
+import { open, readFile } from "node:fs/promises";
 import path from "node:path";
 import { env } from "../../config/env";
 import { AppError } from "../../shared/errors/app-error";
@@ -98,14 +98,43 @@ export function nomeComprovante(caminho: string) {
 }
 
 export function validarComprovante(file: Express.Multer.File): void {
-  if (
-    !file.buffer.length ||
-    file.buffer.length > REEMBOLSO_RULES.maxComprovanteBytes
-  ) {
+  validarConteudoComprovante(file, file.buffer, file.buffer.length);
+}
+
+function validarConteudoComprovante(
+  file: Pick<Express.Multer.File, "mimetype">,
+  inicio: Buffer,
+  tamanho: number,
+) {
+  if (!tamanho || tamanho > REEMBOLSO_RULES.maxComprovanteBytes) {
     throw new AppError(400, "O comprovante deve possuir conteúdo e até 5 MB.");
   }
-  if (file.mimetype !== "application/pdf" || !temAssinaturaPdf(file.buffer)) {
+  if (file.mimetype !== "application/pdf" || !temAssinaturaPdf(inicio)) {
     throw new AppError(415, "Comprovante inválido. Envie um arquivo PDF.");
+  }
+}
+
+export async function validarComprovantesRecebidos(
+  files: Express.Multer.File[],
+) {
+  for (const file of files) {
+    if (!file.path) {
+      validarComprovante(file);
+      continue;
+    }
+
+    const temporario = await open(file.path, "r");
+    try {
+      const inicio = Buffer.alloc(assinaturaPdf.length);
+      const { bytesRead } = await temporario.read(inicio, 0, inicio.length, 0);
+      validarConteudoComprovante(
+        file,
+        inicio.subarray(0, bytesRead),
+        file.size,
+      );
+    } finally {
+      await temporario.close();
+    }
   }
 }
 
@@ -115,7 +144,6 @@ export const reembolsoStorage = {
     nomeFuncionario: string,
     abertura: string,
   ) {
-    validarComprovante(file);
     const partes = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):\d{2}$/.exec(
       abertura,
     );
@@ -123,10 +151,13 @@ export const reembolsoStorage = {
       throw new AppError(500, "Data de abertura do reembolso inválida.");
 
     const [, ano, mes, dia, hora, minuto] = partes;
+    const conteudo = file.path ? await readFile(file.path) : file.buffer;
+    validarConteudoComprovante(file, conteudo, conteudo.length);
+
     return armazenamento.salvar({
       nomeOriginal: file.originalname || "comprovante.pdf",
       extensao: "pdf",
-      conteudo: file.buffer,
+      conteudo,
       subpastas: [
         nomeSeguroSubpastaSmb(nomeFuncionario.toUpperCase()),
         `${dia}-${mes}-${ano}_${hora}-${minuto}`,

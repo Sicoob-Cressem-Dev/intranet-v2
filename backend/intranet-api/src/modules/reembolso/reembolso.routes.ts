@@ -1,40 +1,13 @@
-import { Router, type RequestHandler } from "express";
-import multer from "multer";
+import { Router } from "express";
 import { AD_GROUPS } from "../../config/ad-groups";
-import { AppError } from "../../shared/errors/app-error";
 import { authorizeGroups } from "../../shared/middleware/authorize-groups.middleware";
 import { reembolsoController } from "./reembolso.controller";
-import { REEMBOLSO_RULES } from "./reembolso.rules";
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: {
-    fileSize: REEMBOLSO_RULES.maxComprovanteBytes,
-    files: REEMBOLSO_RULES.maxDespesas,
-    fields: 1,
-    fieldSize: 128 * 1024,
-    parts: REEMBOLSO_RULES.maxDespesas + 2,
-  },
-});
+import { receberSolicitacaoReembolso } from "./reembolso.upload";
 
 const autorizarCadastro = authorizeGroups([
   AD_GROUPS.SUPORTE,
   AD_GROUPS.TODO_MUNDO,
 ]);
-
-const receberSolicitacao = upload.array(
-  "comprovantes",
-  REEMBOLSO_RULES.maxDespesas,
-);
-
-const exigirMultipart: RequestHandler = (req, _res, next) => {
-  if (!req.is("multipart/form-data"))
-    throw new AppError(
-      415,
-      "Envie a solicitação e os comprovantes como multipart/form-data.",
-    );
-  next();
-};
 
 export const reembolsoRoutes = Router();
 reembolsoRoutes.use((_req, res, next) => {
@@ -68,9 +41,7 @@ reembolsoRoutes.get(
 reembolsoRoutes.post(
   "/",
   autorizarCadastro,
-  exigirMultipart,
-  receberSolicitacao,
-  reembolsoController.cadastrar,
+  receberSolicitacaoReembolso(reembolsoController.cadastrar),
 );
 reembolsoRoutes.post("/:id/decisao", reembolsoController.decidir);
 reembolsoRoutes.put(
@@ -80,7 +51,5 @@ reembolsoRoutes.put(
 );
 reembolsoRoutes.put(
   "/:id/edicao",
-  exigirMultipart,
-  receberSolicitacao,
-  reembolsoController.reenviar,
+  receberSolicitacaoReembolso(reembolsoController.reenviar),
 );

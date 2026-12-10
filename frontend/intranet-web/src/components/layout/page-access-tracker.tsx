@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { HOME_SEARCH_ROUTES } from "@/src/config/navigation.config";
 import { useMe } from "@/src/hooks/use-me";
 import { findAvailableScreen } from "@/src/utils/navigation.utils";
 import { registerPageAccess } from "@/src/services/dashboard.service";
@@ -19,7 +20,7 @@ export function PageAccessTracker() {
 
     if (
       pathname === "/auth/home" ||
-      !findAvailableScreen(pathname, me.grupos)
+      !findAvailableScreen(pathname, me.grupos, HOME_SEARCH_ROUTES)
     ) {
       lastAccess.current = null;
       return;

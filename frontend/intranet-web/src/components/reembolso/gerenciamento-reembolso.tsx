@@ -16,7 +16,6 @@ import {
 } from "./gerenciamento-reembolso.columns";
 import { useConsultaReembolso } from "./hooks/use-consulta-reembolso";
 import { ReembolsoDetalheConteudo } from "./reembolso-detalhe";
-import { estilosReembolso } from "./reembolso-ui.styles";
 
 function IndicadorReembolso({
   title,
@@ -76,7 +75,7 @@ export function GerenciamentoReembolso({
   const valorIndisponivel = carregando ? "…" : "—";
 
   return (
-    <div className={`${estilosReembolso.pagina} min-w-0 space-y-6`}>
+    <div className="min-w-0 space-y-6">
       <form
         aria-label="Pesquisar solicitações"
         autoComplete="off"
@@ -165,7 +164,7 @@ export function GerenciamentoReembolso({
               emptyMessage="Nenhuma solicitação encontrada."
             />
             {pagina && (
-              <div className="mt-6">
+              <div className="mt-6 [&_nav]:flex-wrap">
                 <TablePagination
                   page={pagina.page}
                   pageSize={pagina.limit}

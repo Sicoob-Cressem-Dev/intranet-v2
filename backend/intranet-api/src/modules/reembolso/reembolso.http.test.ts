@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdtemp,
+  readFile,
+  rmdir,
+  unlink,
+  writeFile,
+} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import jwt from "jsonwebtoken";
@@ -144,12 +151,20 @@ describe("HTTP do cadastro de reembolso", () => {
   });
 
   it("cadastra multipart e passa identidade somente da sessão", async () => {
-    vi.mocked(reembolsoService.cadastrar).mockResolvedValue({
-      id: 1,
-      status: "Pendente Financeiro",
-      total: 20,
-      despesas: [],
-    });
+    let caminho = "";
+    vi.mocked(reembolsoService.cadastrar).mockImplementationOnce(
+      async (_dados, [arquivo]) => {
+        caminho = arquivo.path;
+        expect(arquivo.buffer).toBeUndefined();
+        expect(await readFile(caminho, "utf8")).toBe("%PDF-1.7\nteste");
+        return {
+          id: 1,
+          status: "Pendente Financeiro",
+          total: 20,
+          despesas: [],
+        };
+      },
+    );
     const result = await request(app)
       .post("/v1/reembolsos")
       .set("Cookie", cookie())
@@ -162,6 +177,20 @@ describe("HTTP do cadastro de reembolso", () => {
       expect.any(Array),
       expect.objectContaining({ sub: "autor.teste" }),
     );
+    await vi.waitFor(() =>
+      expect(access(caminho)).rejects.toMatchObject({ code: "ENOENT" }),
+    );
+  });
+
+  it("rejeita cadastro em nome de terceiro por sessão fora dos grupos permitidos", async () => {
+    const result = await request(app)
+      .post("/v1/reembolsos")
+      .set("Cookie", cookie([AD_GROUPS.FINANCEIRO]))
+      .set("Origin", env.FRONTEND_URL)
+      .field("solicitacao", JSON.stringify(dados))
+      .attach("comprovantes", Buffer.from("%PDF-1.7\nteste"), "teste.pdf");
+    expect(result.status).toBe(403);
+    expect(reembolsoService.cadastrar).not.toHaveBeenCalled();
   });
 
   it("rejeita adulteração de status ou autor", async () => {

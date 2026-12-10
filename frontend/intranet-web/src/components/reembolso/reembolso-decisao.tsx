@@ -12,7 +12,6 @@ import {
 } from "@/src/types/reembolso.types";
 import { ReembolsoTextArea } from "./reembolso-text-area";
 import { mensagemReembolso } from "./reembolso.utils";
-import { estilosReembolso } from "./reembolso-ui.styles";
 
 function rotuloAcao(
   acao: AcaoDecisaoReembolso,
@@ -99,7 +98,9 @@ export function ReembolsoDecisaoForm({
           </Alert>
         )}
         <label className="block space-y-1">
-          <span className={estilosReembolso.rotulo}>Decisão</span>
+          <span className="block text-xs font-semibold text-slate-600">
+            Decisão
+          </span>
           <FilterSelect
             label="Decisão"
             value={acao}

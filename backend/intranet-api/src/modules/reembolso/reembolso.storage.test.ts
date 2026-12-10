@@ -18,6 +18,7 @@ import { AppError } from "../../shared/errors/app-error";
 import {
   dataHoraAberturaReembolso,
   reembolsoStorage,
+  validarComprovantesRecebidos,
 } from "./reembolso.storage";
 
 vi.mock("../../config/smb-client", () => ({
@@ -68,16 +69,21 @@ describe("Armazenamento privado de comprovantes", () => {
 
   it("gera nome privado, valida conteúdo e localiza somente dentro da raiz", async () => {
     const buffer = Buffer.from("%PDF-1.7\nteste");
+    const temporario = path.join(external, "recebido");
+    await writeFile(temporario, buffer);
+    const recebido = {
+      path: temporario,
+      size: buffer.length,
+      mimetype: "application/pdf",
+      originalname: "../../comprovante.exe",
+    } as Express.Multer.File;
     const dataHora = dataHoraAberturaReembolso(
       new Date("2026-09-28T12:16:00Z"),
     );
     expect(dataHora).toBe(abertura);
+    await validarComprovantesRecebidos([recebido]);
     const file = await reembolsoStorage.salvar(
-      {
-        buffer,
-        mimetype: "application/pdf",
-        originalname: "../../comprovante.exe",
-      } as Express.Multer.File,
+      recebido,
       nomeFuncionario,
       dataHora,
     );
