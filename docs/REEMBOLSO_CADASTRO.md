@@ -129,7 +129,7 @@ O guia recebido cita `.env.example`, mas esse arquivo não estava presente na c�
 
 ### Testar as telas e os e-mails manualmente
 
-O layout das rotas do próprio módulo exibe o seletor de perfis fictícios nas páginas de Solicitação e Gerenciamento quando o frontend está conectado à API local de teste do Reembolso. O assunto, os destinatários e o corpo em HTML gerados pelo serviço aparecem na prévia de e-mails do painel local. Os dados do simulador ficam em memória e os comprovantes são gravados em uma pasta temporária.
+As páginas de Solicitação e Gerenciamento ficam em `app/auth` e usam o layout autenticado compartilhado. O seletor de perfis fictícios é exibido nessas duas páginas quando o frontend está conectado à API local de teste do Reembolso. O assunto, os destinatários e o corpo em HTML gerados pelo serviço aparecem na prévia de e-mails do painel local. Os dados do simulador ficam em memória e os comprovantes são gravados em uma pasta temporária.
 
 No primeiro CMD, inicie o painel e a API local de teste:
 

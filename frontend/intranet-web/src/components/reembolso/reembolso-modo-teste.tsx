@@ -1,12 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
-import {
-  ModoTesteLocal,
-  PainelTesteLocal,
-} from "@/src/components/auth/modo-teste-local";
+import { PainelTesteLocal } from "@/src/components/auth/modo-teste-local";
 
-const config = {
+export const configTesteReembolso = {
   ambiente: "reembolso-teste",
   titulo: "Modo de teste do Reembolso",
   origem: "http://127.0.0.1:3191",
@@ -17,9 +13,5 @@ const config = {
     rotulo: "Baixar PDF de exemplo",
   },
 };
-
-export function ReembolsoModoTeste({ children }: { children: ReactNode }) {
-  return <ModoTesteLocal config={config}>{children}</ModoTesteLocal>;
-}
 
 export { PainelTesteLocal as PainelReembolsoTeste };
