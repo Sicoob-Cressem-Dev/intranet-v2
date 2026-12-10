@@ -8,7 +8,7 @@ import { EmptyState } from "@/src/components/ui/empty-state";
 import { PageHeader } from "@/src/components/ui/page-header";
 
 export const metadata: Metadata = {
-  title: "Gerenciamento de Reembolso",
+  title: "Gerenciamento de Reembolso V2",
   description: "Consulte as solicitações de reembolso de despesas.",
 };
 
@@ -27,7 +27,7 @@ export default function GerenciamentoReembolsoPage({
   return (
     <div className="min-w-0 p-4 sm:p-6 lg:p-8">
       <PageHeader
-        title="Gerenciamento de Reembolso"
+        title="Gerenciamento de Reembolso V2"
         description="Consulte as solicitações e acompanhe o andamento."
         icon={<FaListAlt size={16} aria-hidden="true" />}
         backHref="/auth/home"
