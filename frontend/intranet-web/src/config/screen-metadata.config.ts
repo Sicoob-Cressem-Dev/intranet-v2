@@ -2,6 +2,8 @@ import type { ScreenMetadata } from "@/src/types/navigation.types";
 
 //metadados de apresentacao, nao definem permissoes e nem habilitam rotas
 export const SCREEN_METADATA: Readonly<Partial<Record<string, ScreenMetadata>>> = {
+  "/auth/banco_imagens": { title: "Banco de Imagens", desc: "Consulte imagens oficiais.", keywords: ["marketing", "imagens", "download", "teams"] },
+  "/auth/banco_imagens_administracao": { title: "Gerenciar Banco de Imagens", desc: "Gerencie materiais oficiais.", keywords: ["marketing", "imagens", "cadastro"] },
   "/auth/links_uteis": {
     title: "Telas Intranet",
     desc: "Central com acessos rápidos para as principais telas da intranet.",

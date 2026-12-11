@@ -11,6 +11,7 @@ import { ramaisRoutes } from "./modules/ramais/ramais.routes";
 import { cnab240Routes } from "./modules/cnab240/cnab240.routes";
 import { aniversariantesRoutes } from "./modules/aniversariantes/aniversariantes.routes";
 import { dashboardRoutes } from "./modules/dashboard/dashboard.routes";
+import { bancoImagensRoutes } from "./modules/banco-imagens/banco-imagens.routes";
 import { reembolsoRoutes } from "./modules/reembolso/reembolso.routes";
 import { authMiddleware } from "./shared/middleware/auth.middleware";
 import { authorizeGroups } from "./shared/middleware/authorize-groups.middleware";
@@ -57,16 +58,19 @@ app.use(
   aniversariantesRoutes,
 );
 
+// Acessos pessoais de Marketing, sem ampliar o acesso ao gráfico geral.
 //rotas de dashboard
 app.use(
   "/v1/dashboard",
   authMiddleware,
-  authorizeGroups([AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO]),
+  (req, res, next) => authorizeGroups(req.path.startsWith("/paginas/") ? [AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO, AD_GROUPS.MARKETING] : [AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO])(req, res, next),
   dashboardRoutes,
 );
 
 // Consulta e cadastro de solicitações de reembolso.
 app.use("/v1/reembolsos", authMiddleware, reembolsoRoutes);
+
+app.use("/v1/banco-imagens", authMiddleware, authorizeGroups([AD_GROUPS.SUPORTE, AD_GROUPS.MARKETING]), bancoImagensRoutes);
 
 //rotas de CNAB240
 app.use(

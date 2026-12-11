@@ -133,6 +133,14 @@ describe("Dashboard", () => {
     expect(dashboardRepository.registrarPagina).not.toHaveBeenCalled();
   });
 
+  it.each(["/auth/banco_imagens", "/auth/banco_imagens_administracao"])("autoriza Marketing em %s", async (pagina) => {
+    const res = await request(app).post(`${base}/paginas/acesso`).set("x-test-user", "1").set("x-test-group", AD_GROUPS.MARKETING).send({ pagina });
+    expect(res.status).toBe(200);
+    expect(res.body.registrado).toBe(false);
+    const denied = await request(app).post(`${base}/paginas/acesso`).set("x-test-user", "1").send({ pagina });
+    expect(denied.status).toBe(403);
+  });
+
   it("rejeita parâmetros na página", async () => {
     expect(
       (

@@ -1,3 +1,4 @@
+import { bancoImagensOpenApiPaths } from "../modules/banco-imagens/banco-imagens.openapi";
 import { reembolsoOpenApiPaths } from "../modules/reembolso/reembolso.openapi";
 
 const cookieSecurity = [{ cookieAuth: [] }];
@@ -196,6 +197,7 @@ export const openApiDocument = {
 
   paths: {
     ...reembolsoOpenApiPaths,
+    ...bancoImagensOpenApiPaths,
     "/health": {
       get: {
         tags: ["Sistema"],

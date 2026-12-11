@@ -1,9 +1,12 @@
+import { limitar } from "../../shared/utils/limitar-bytes";
 import { AD_GROUPS } from "../../config/ad-groups";
 import type { AuthTokenPayload } from "../auth/auth.types";
 import { AppError } from "../../shared/errors/app-error";
 import { dashboardRepository } from "./dashboard.repository";
 
 const paginas = [
+  { href: "/auth/banco_imagens", grupos: [AD_GROUPS.SUPORTE, AD_GROUPS.MARKETING] },
+  { href: "/auth/banco_imagens_administracao", grupos: [AD_GROUPS.SUPORTE, AD_GROUPS.MARKETING] },
   { href: "/auth/ramais", grupos: [AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO] },
   {
     href: "/auth/aniversariantes",
@@ -31,16 +34,7 @@ export function gravacaoHabilitada() {
   );
 }
 
-export function limitar(value: string, max: number): string {
-  let result = "";
-  let bytes = 0;
-  for (const char of value) {
-    bytes += Buffer.byteLength(char, "utf8");
-    if (bytes > max) break;
-    result += char;
-  }
-  return result;
-}
+export { limitar } from "../../shared/utils/limitar-bytes";
 
 export function identidade(user: AuthTokenPayload) {
   const usuario = user.sub.trim();

@@ -49,6 +49,8 @@ export const AVAILABLE_ROUTES: ReadonlySet<string> = new Set([
   "/auth/home",
   "/auth/ramais",
   "/auth/aniversariantes",
+  "/auth/banco_imagens",
+  "/auth/banco_imagens_administracao",
 ]);
 
 export const HOME_SEARCH_ROUTES: ReadonlySet<string> = new Set([
@@ -58,6 +60,16 @@ export const HOME_SEARCH_ROUTES: ReadonlySet<string> = new Set([
 ]);
 
 export const NAVIGATION_CONFIG = [
+  {
+    key: "banco-imagens",
+    label: "Banco de Imagens",
+    icon: FaFolderOpen,
+    section: "Gestão e Comunicação",
+    children: [
+      { label: "Banco de Imagens", href: "/auth/banco_imagens", allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.MARKETING] },
+      { label: "Gerenciar Banco de Imagens", href: "/auth/banco_imagens_administracao", allowedGroups: [AD_GROUPS.SUPORTE, AD_GROUPS.MARKETING] },
+    ],
+  },
   {
     key: "agencia",
     label: "Agência",
