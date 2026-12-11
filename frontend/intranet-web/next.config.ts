@@ -5,6 +5,16 @@ const nextConfig: NextConfig = {
   redirects() {
     return [
       {
+        source: "/auth/solicitacao_participacao",
+        destination: "/auth/solicitacao_patrocinio",
+        permanent: true,
+      },
+      {
+        source: "/auth/gerenciamento_participacao",
+        destination: "/auth/gerenciamento_patrocinio",
+        permanent: true,
+      },
+      {
         source: "/auth/cadastro_reembolso_despesa",
         destination: "/auth/solicitacao_reembolso",
         permanent: true,

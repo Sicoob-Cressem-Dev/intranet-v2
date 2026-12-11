@@ -378,16 +378,16 @@ export const SCREEN_METADATA: Readonly<Partial<Record<string, ScreenMetadata>>> 
     desc: "Consultar contatos cadastrados na lista de Não Perturbe do Blip.",
   },
 
-  "/auth/solicitacao_participacao": {
-    title: "Solicitação de Subsídio",
-    desc: "Solicitar subsídio em ações de marketing.",
-    keywords: ["marketing", "participacao", "patrocinio", "solicitacao", "solicitação"],
+  "/auth/solicitacao_patrocinio": {
+    title: "Solicitação de Patrocínio",
+    desc: "Preencha uma solicitação de apoio para um evento.",
+    keywords: ["patrocínio", "participação", "subsídio", "marketing", "solicitação"],
   },
 
-  "/auth/gerenciamento_participacao": {
-    title: "Gerenciador de Subsídio",
-    desc: "Consultar subsídios de marketing.",
-    keywords: ["marketing", "participacao", "patrocinio", "consulta", "gerenciamento"],
+  "/auth/gerenciamento_patrocinio": {
+    title: "Gerenciamento de Patrocínio",
+    desc: "Consulte solicitações, histórico e anexos de patrocínio.",
+    keywords: ["patrocínio", "participação", "subsídio", "marketing", "gerenciamento"],
   },
 
   "/auth/migracao_contrato": {

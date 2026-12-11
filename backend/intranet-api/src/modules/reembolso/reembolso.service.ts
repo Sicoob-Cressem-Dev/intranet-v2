@@ -39,7 +39,7 @@ export const reembolsoService = {
         login: user.sub.trim().toUpperCase(),
       });
       if (!registro) throw new AppError(404, "Solicitação não encontrada.");
-      const { versao, cpfCompleto: _cpfCompleto, ...detalhe } = registro;
+      const { versao, ...detalhe } = registro;
       const podeImprimir =
         financeiro && detalhe.status?.trim().toUpperCase() === "APROVADO";
       const podeEditar =

@@ -1,3 +1,4 @@
+import { formatarCpfOuCnpj } from "../../shared/formatar-documento";
 import type { ReembolsoContexto } from "./reembolso.repository";
 import type { AcaoDecisaoReembolso } from "./reembolso.types";
 
@@ -5,7 +6,7 @@ type ResumoEmail = Pick<
   NonNullable<Awaited<ReturnType<ReembolsoContexto["detalhar"]>>>,
   | "id"
   | "nome"
-  | "cpfFinal"
+  | "cpfCompleto"
   | "cidade"
   | "dataIda"
   | "dataVolta"
@@ -112,14 +113,10 @@ export function emailSolicitacao(
   titulo = "Nova solicitação de reembolso de despesa",
   introducao = "Uma nova solicitação foi cadastrada no sistema e está aguardando análise do financeiro.",
 ) {
-  const cpf =
-    detalhe.cpfFinal && /^\d{4}$/.test(detalhe.cpfFinal)
-      ? `***.***.*${detalhe.cpfFinal.slice(0, 2)}-${detalhe.cpfFinal.slice(2)}`
-      : null;
   const linhas = [
     montarLinhaInfoEmail("ID da solicitação", detalhe.id),
     montarLinhaInfoEmail("Funcionário", detalhe.nome),
-    montarLinhaInfoEmail("CPF", cpf),
+    montarLinhaInfoEmail("CPF", formatarCpfOuCnpj(detalhe.cpfCompleto)),
     montarLinhaInfoEmail("Cidade", detalhe.cidade),
     montarLinhaInfoEmail("Data de ida", dataBrasileira(detalhe.dataIda)),
     montarLinhaInfoEmail("Data de volta", dataBrasileira(detalhe.dataVolta)),

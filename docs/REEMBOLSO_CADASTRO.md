@@ -36,6 +36,8 @@ O módulo fica em `src/modules/reembolso`: routes → controller/schema → serv
 
 As 12 operações HTTP estão na seção **Reembolso** da documentação interativa em `http://localhost:3101/docs`. A especificação está em `http://localhost:3101/openapi.json`. A API exige o cookie de sessão `access_token`. Requisições de gravação também exigem a origem autorizada em `FRONTEND_URL`, verificada pelo `Origin` ou `Referer`.
 
+As respostas da listagem, do detalhe e da impressão expõem o CPF do beneficiário no campo `cpfCompleto`. O JSON usa uma string de 11 dígitos sem pontuação, preservando zeros à esquerda, ou `null` quando o registro não contém os 11 dígitos. As telas e os PDFs exibem o CPF com pontuação. O campo `cpfFinal` continua disponível para consumidores que usam os quatro últimos dígitos. A rota de impressão continua restrita ao Financeiro e às solicitações aprovadas.
+
 O cadastro aceita de 1 a 20 despesas. Cada novo comprovante deve ser um PDF de até 5 MB, com assinatura PDF no início do conteúdo. Datas usam o calendário de São Paulo, não podem ser futuras e a volta não pode anteceder a ida.
 
 ## Persistência e arquivos
@@ -68,7 +70,7 @@ Solicitação e Gerenciamento aparecem na busca da Home para os grupos autorizad
 
 O gerenciamento usa a API de consulta para listar solicitações com filtros e paginação e exibir indicadores clicáveis.
 
-Na lista, a ação **Ver detalhes** abre a solicitação, as despesas, os PDFs e os pareceres registrados. O CPF permanece mascarado nessa consulta. Banco, agência e conta no detalhe são entregues apenas ao Financeiro, ao autor identificado pelo login de abertura e ao beneficiário identificado pelo ID vinculado à sessão. Os identificadores de diretoria herdados do legado precisam ser conferidos na homologação.
+Na lista, a ação **Ver detalhes** abre a solicitação com o CPF completo, as despesas, os PDFs e os pareceres registrados. Banco, agência e conta no detalhe são entregues apenas ao Financeiro, ao autor identificado pelo login de abertura e ao beneficiário identificado pelo ID vinculado à sessão. Os identificadores de diretoria herdados do legado precisam ser conferidos na homologação.
 
 ### Correção e reenvio
 
@@ -103,7 +105,7 @@ O andamento permanece `Aprovado`. A conclusão grava `SN_FINALIZADO = 1` e `DT_F
 
 Após confirmação da gravação no Oracle, o cadastro, o reenvio, a aprovação final, a reprovação e a conclusão financeira avisam o Financeiro. O beneficiário recebe e-mail quando há uma pendência para ele corrigir ou quando a solicitação é aprovada. O próximo aprovador recebe a pendência da sua etapa. A Gerência recebe ciência de reprovação pela Gerência Superior. Os contatos vêm do cadastro ativo ou da caixa configurada do Financeiro.
 
-Os e-mails em HTML de cadastro, reenvio e pendência apresentam o funcionário, o CPF mascarado, a viagem, a justificativa e a tabela de despesas com o total em reais. Os avisos de decisão mostram as etapas anterior e atual, a ação e o responsável. O link **Ver no Gerenciamento** abre o detalhe autenticado. CPF completo, dados bancários, comprovantes e pareceres ficam na Intranet.
+Os e-mails em HTML de cadastro, reenvio e pendência apresentam o funcionário, o CPF completo, a viagem, a justificativa e a tabela de despesas com o total em reais. Os avisos de decisão mostram as etapas anterior e atual, a ação e o responsável. O link **Ver no Gerenciamento** abre o detalhe autenticado. Dados bancários, comprovantes e pareceres ficam na Intranet.
 
 O envio usa Microsoft Graph e começa desativado. Configure `REEMBOLSO_NOTIFICACOES_ATIVAS=true`, `REEMBOLSO_FINANCEIRO_EMAIL` (ou `FINANCEIRO_EMAIL`) e as credenciais do legado `TENANTID`, `CLIENTID`, `CLIENTSECRET` e `DEPARTAMENTBOX`. Use uma aplicação autorizada a enviar pela caixa institucional. Para homologar com redirecionamento, configure `EMAIL_MODO_TESTE=true` e `EMAIL_DESTINO_TESTE`, ou use `REEMBOLSO_DEBUG_EMAIL` para este módulo. A aceitação pelo Graph não comprova a entrega na caixa do destinatário. [Microsoft Graph sendMail](https://learn.microsoft.com/en-us/graph/api/user-sendmail?view=graph-rest-1.0)
 
@@ -121,7 +123,7 @@ Financeiro e Suporte consultam o conjunto completo. Os demais usuários visualiz
 
 Para manter a visibilidade adicional da Secretaria da Diretoria, preencha `REEMBOLSO_SECRETARIA_DIRETORIA_LOGINS` no backend com os logins de acesso à Intranet separados por vírgulas. A API compara essa lista com o login autenticado da sessão. A Secretaria pode consultar as solicitações da Diretoria e dos demais beneficiários da Secretaria que tenham vínculo cadastrado. Com a lista vazia, permanece apenas a visibilidade normal da sessão.
 
-O total da paginação segue os filtros aplicados. Os indicadores são agregados no Oracle sobre todo o conjunto autorizado. A lista retorna os quatro últimos dígitos do CPF, sem dados bancários nem caminhos de arquivos.
+O total da paginação segue os filtros aplicados. Os indicadores são agregados no Oracle sobre todo o conjunto autorizado. A lista retorna o CPF completo das solicitações visíveis à sessão. Dados bancários e caminhos de arquivos ficam fora da lista.
 
 O guia recebido cita `.env.example`, mas esse arquivo não estava presente na cópia local do backend usada nesta retomada. Não foram lidas nem alteradas credenciais reais. A configuração de auditoria existente e `ad-groups.ts` foram preservados.
 

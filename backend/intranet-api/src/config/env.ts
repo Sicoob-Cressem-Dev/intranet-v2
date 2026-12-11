@@ -47,6 +47,36 @@ const envSchema = z.object({
   REEMBOLSO_COMPROVANTES_LEGADO_PATH: z.string().trim().optional(),
   REEMBOLSO_COMPROVANTES_LEGADO_ORIGEM: z.string().trim().optional(),
 
+  PATROCINIO_FERIAS_ATIVO: flag,
+  PATROCINIO_NOTIFICACOES_ATIVAS: flag,
+  EMAIL_DESTINOS_MARKETING_PATROCINIO: z.string().trim().optional(),
+  EMAIL_DESTINO_CONSELHO_PATROCINIO: z.string().trim().optional(),
+  EMAIL_DESTINOS_AUDITORIO_PATROCINIO: z.string().trim().optional(),
+  EMAIL_DESTINO_DIRETOR_OPERACIONAL: z.string().trim().optional(),
+  PARTICIPACAO_DEBUG_EMAIL: z.string().trim().optional(),
+
+  PATROCINIO_CONSELHO_LOGINS: z
+    .string()
+    .default("")
+    .transform((valor) =>
+      valor
+        .split(",")
+        .map((login) => login.trim().toUpperCase())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.string().max(128)).max(100)),
+
+  PATROCINIO_MARKETING_CHEFIA_EXCLUIR_IDS: z
+    .string()
+    .default("")
+    .transform((valor) =>
+      valor
+        .split(",")
+        .map((id) => id.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.string().regex(/^[1-9]\d{0,18}$/)).max(100)),
+
   REEMBOLSO_SECRETARIA_DIRETORIA_LOGINS: z
     .string()
     .default("")

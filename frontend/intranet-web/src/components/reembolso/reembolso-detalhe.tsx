@@ -16,9 +16,9 @@ import {
   type EtapaParecerReembolso,
   type ReembolsoDetalhe,
 } from "@/src/types/reembolso.types";
+import { formatarCpf } from "@/src/utils/cpf.utils";
 import {
   chaveStatus,
-  CpfReembolso,
   statusReembolso,
   StatusReembolso,
 } from "./gerenciamento-reembolso.columns";
@@ -268,7 +268,7 @@ function DetalheSolicitacao({ detalhe }: { detalhe: ReembolsoDetalhe }) {
         <dl className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
           <CampoDetalhe label="Funcionário">{detalhe.nome}</CampoDetalhe>
           <CampoDetalhe label="CPF">
-            <CpfReembolso final={detalhe.cpfFinal} />
+            {detalhe.cpfCompleto ? formatarCpf(detalhe.cpfCompleto) : "—"}
           </CampoDetalhe>
           <CampoDetalhe label="Status">
             <StatusReembolso

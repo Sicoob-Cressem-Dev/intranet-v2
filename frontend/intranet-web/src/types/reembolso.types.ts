@@ -83,6 +83,7 @@ export type ReembolsoResumo = {
   id: number;
   nome: string | null;
   cpfFinal: string | null;
+  cpfCompleto: string | null;
   cidade: string | null;
   dataAbertura: string | null;
   dataIda: string | null;
@@ -139,9 +140,7 @@ export type ReembolsoDetalhe = DadosDetalheReembolso & {
   conclusao: { versao: string } | null;
 };
 
-export type RelatorioReembolso = DadosDetalheReembolso & {
-  cpfCompleto: string | null;
-};
+export type RelatorioReembolso = DadosDetalheReembolso;
 
 export type PaginaReembolso = {
   items: ReembolsoResumo[];

@@ -13,6 +13,7 @@ import { aniversariantesRoutes } from "./modules/aniversariantes/aniversariantes
 import { dashboardRoutes } from "./modules/dashboard/dashboard.routes";
 import { bancoImagensRoutes } from "./modules/banco-imagens/banco-imagens.routes";
 import { reembolsoRoutes } from "./modules/reembolso/reembolso.routes";
+import { patrocinioRoutes } from "./modules/patrocinio/patrocinio.routes";
 import { authMiddleware } from "./shared/middleware/auth.middleware";
 import { authorizeGroups } from "./shared/middleware/authorize-groups.middleware";
 import { csrfMiddleware } from "./shared/middleware/csrf.middleware";
@@ -71,6 +72,12 @@ app.use(
 app.use("/v1/reembolsos", authMiddleware, reembolsoRoutes);
 
 app.use("/v1/banco-imagens", authMiddleware, authorizeGroups([AD_GROUPS.SUPORTE, AD_GROUPS.MARKETING]), bancoImagensRoutes);
+app.use(
+  "/v1/patrocinios",
+  authMiddleware,
+  authorizeGroups([AD_GROUPS.SUPORTE, AD_GROUPS.TODO_MUNDO]),
+  patrocinioRoutes,
+);
 
 //rotas de CNAB240
 app.use(

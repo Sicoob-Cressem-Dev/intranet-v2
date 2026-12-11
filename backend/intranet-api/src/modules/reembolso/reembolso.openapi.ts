@@ -82,7 +82,13 @@ const camposResumo = {
   cpfFinal: {
     ...textoOpcional,
     pattern: "^[0-9]{4}$",
-    description: "Quatro últimos dígitos do CPF.",
+    description: "Quatro últimos dígitos do CPF, mantidos por compatibilidade.",
+  },
+  cpfCompleto: {
+    ...textoOpcional,
+    pattern: "^[0-9]{11}$",
+    description:
+      "CPF do beneficiário da solicitação visível à sessão. Retorna 11 dígitos sem pontuação, preservando zeros à esquerda, ou null quando não há um CPF de 11 dígitos no registro.",
   },
   cidade: textoOpcional,
   dataAbertura: dataOpcional,
@@ -273,7 +279,7 @@ export const reembolsoOpenApiPaths = {
       responses: {
         "200": {
           description:
-            "Página de solicitações e indicadores do conjunto autorizado.",
+            "Página de solicitações com CPF do beneficiário e indicadores do conjunto autorizado.",
           content: {
             "application/json": {
               schema: {
@@ -424,13 +430,13 @@ export const reembolsoOpenApiPaths = {
       tags: ["Reembolso"],
       summary: "Consultar os detalhes de uma solicitação de reembolso",
       description:
-        "Aplica a visibilidade da listagem ao ID informado. O CPF é mascarado. Os dados bancários são restritos ao Financeiro, ao autor identificado pelo login ou ao beneficiário identificado pelo ID no cadastro. Os comprovantes são representados por um indicador de presença, sem expor nomes nem caminhos.",
+        "Aplica a visibilidade da listagem ao ID informado. Os dados bancários são restritos ao Financeiro, ao autor identificado pelo login ou ao beneficiário identificado pelo ID no cadastro. Os comprovantes são representados por um indicador de presença, sem expor nomes nem caminhos.",
       security,
       parameters: [identificador("id")],
       responses: {
         "200": {
           description:
-            "Detalhe, despesas, pareceres e ações autorizadas. Os campos decisao, conclusao e dataConclusao são nulos quando indisponíveis. Resposta sem cache.",
+            "Detalhe com CPF do beneficiário, despesas, pareceres e ações autorizadas. Os campos decisao, conclusao e dataConclusao são nulos quando indisponíveis. Resposta sem cache.",
           content: conteudoJsonComDados({
             ...camposDetalhe,
             podeEditar: { type: "boolean" },
@@ -475,10 +481,7 @@ export const reembolsoOpenApiPaths = {
         "200": {
           description:
             "Dados da solicitação aprovada para impressão. Resposta sem cache.",
-          content: conteudoJsonComDados({
-            ...camposDetalhe,
-            cpfCompleto: { ...textoOpcional, pattern: "^[0-9]{11}$" },
-          }),
+          content: conteudoJsonComDados(camposDetalhe),
         },
         ...respostasComuns,
         "403": { description: "A sessão não pertence ao Financeiro." },

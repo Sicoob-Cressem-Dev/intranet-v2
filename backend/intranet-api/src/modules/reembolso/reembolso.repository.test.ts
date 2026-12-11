@@ -364,7 +364,14 @@ describe("Consulta Oracle de reembolso", () => {
         ],
       })
       .mockResolvedValueOnce({
-        rows: [{ id: 35, cpfFinal: "0000", concluido: 1 }],
+        rows: [
+          {
+            id: 35,
+            cpfFinal: "4725",
+            cpfCompleto: "52998224725",
+            concluido: 1,
+          },
+        ],
       });
 
     const resultado = await reembolsoRepository.consultar((ctx) =>
@@ -392,6 +399,7 @@ describe("Consulta Oracle de reembolso", () => {
     }
     expect(consultaLista).not.toContain("NR_CONTA");
     expect(consultaLista).not.toContain("COMPROVANTE");
+    expect(consultaLista).toContain('AS "cpfCompleto"');
     expect(bindsIndicadores).toMatchObject({
       login: escopo.login,
       idFuncionario: 12,
@@ -408,7 +416,14 @@ describe("Consulta Oracle de reembolso", () => {
       limit: 10,
       total: 11,
       totalPages: 2,
-      items: [{ id: 35, cpfFinal: "0000", concluido: true }],
+      items: [
+        {
+          id: 35,
+          cpfFinal: "4725",
+          cpfCompleto: "52998224725",
+          concluido: true,
+        },
+      ],
       indicadores: {
         total: 19,
         porStatus: [
@@ -530,7 +545,7 @@ describe("Consulta Oracle de reembolso", () => {
     expect(connection.commit).not.toHaveBeenCalled();
   });
 
-  it("consulta CPF completo e restringe o andamento somente no relatório protegido", async () => {
+  it("consulta o CPF completo e restringe o andamento no relatório protegido", async () => {
     connection.execute.mockResolvedValue({ rows: [] });
     await reembolsoRepository.consultar((ctx) =>
       ctx.detalhar(
@@ -549,7 +564,6 @@ describe("Consulta Oracle de reembolso", () => {
 
     const [[sql, binds], [, bindsImpressao]] = connection.execute.mock.calls;
     expect(sql).toContain('AS "cpfCompleto"');
-    expect(sql).toContain("CASE WHEN :imprimir = 1");
     expect(sql).toContain(
       "AND (:imprimir = 0 OR UPPER(TRIM(s.DESC_ANDAMENTO)) = 'APROVADO')",
     );
