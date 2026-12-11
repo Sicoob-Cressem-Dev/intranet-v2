@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import type { RelatorioReembolso } from "@/src/types/reembolso.types";
+import { formatarCpf } from "@/src/utils/cpf.utils";
 import {
   formatarDataReembolso,
   formatarReais,
@@ -92,10 +93,7 @@ export function gerarPdfReembolso(
     },
   ]);
 
-  const cpf = dados.cpfCompleto?.replace(
-    /^(\d{3})(\d{3})(\d{3})(\d{2})$/,
-    "$1.$2.$3-$4",
-  );
+  const cpf = formatarCpf(dados.cpfCompleto ?? "");
   adicionarCampos([
     {
       label: "Funcionario",

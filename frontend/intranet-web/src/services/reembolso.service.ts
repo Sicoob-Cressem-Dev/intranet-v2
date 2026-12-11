@@ -49,6 +49,9 @@ function resumoValido(valor: unknown): valor is ReembolsoResumo {
     textoOuNulo(valor.nome) &&
     (valor.cpfFinal === null ||
       (typeof valor.cpfFinal === "string" && /^\d{4}$/.test(valor.cpfFinal))) &&
+    (valor.cpfCompleto === null ||
+      (typeof valor.cpfCompleto === "string" &&
+        /^\d{11}$/.test(valor.cpfCompleto))) &&
     textoOuNulo(valor.cidade) &&
     dataOuNulo(valor.dataAbertura) &&
     dataOuNulo(valor.dataIda) &&
@@ -220,21 +223,14 @@ export async function carregarRelatorioReembolso(
     `/v1/reembolsos/${id}/impressao`,
     { signal },
   );
-  if (!objeto(resposta) || !objeto(resposta.data)) {
-    throw new Error("A API retornou um relatório inválido.");
-  }
-  const { cpfCompleto } = resposta.data;
   if (
+    !objeto(resposta) ||
     !dadosDetalheValidos(resposta.data) ||
-    resposta.data.id !== id ||
-    !(
-      cpfCompleto === null ||
-      (typeof cpfCompleto === "string" && /^\d{11}$/.test(cpfCompleto))
-    )
+    resposta.data.id !== id
   ) {
     throw new Error("A API retornou um relatório inválido.");
   }
-  return { ...resposta.data, cpfCompleto };
+  return resposta.data;
 }
 
 export async function concluirReembolso(id: number, versao: string) {

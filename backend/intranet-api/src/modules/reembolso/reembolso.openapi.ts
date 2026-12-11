@@ -84,6 +84,11 @@ const camposResumo = {
     pattern: "^[0-9]{4}$",
     description: "Quatro últimos dígitos do CPF.",
   },
+  cpfCompleto: {
+    ...textoOpcional,
+    pattern: "^[0-9]{11}$",
+    description: "CPF completo da solicitação visível à sessão.",
+  },
   cidade: textoOpcional,
   dataAbertura: dataOpcional,
   dataIda: dataOpcional,
@@ -424,7 +429,7 @@ export const reembolsoOpenApiPaths = {
       tags: ["Reembolso"],
       summary: "Consultar os detalhes de uma solicitação de reembolso",
       description:
-        "Aplica a visibilidade da listagem ao ID informado. O CPF é mascarado. Os dados bancários são restritos ao Financeiro, ao autor identificado pelo login ou ao beneficiário identificado pelo ID no cadastro. Os comprovantes são representados por um indicador de presença, sem expor nomes nem caminhos.",
+        "Aplica a visibilidade da listagem ao ID informado. Os dados bancários são restritos ao Financeiro, ao autor identificado pelo login ou ao beneficiário identificado pelo ID no cadastro. Os comprovantes são representados por um indicador de presença, sem expor nomes nem caminhos.",
       security,
       parameters: [identificador("id")],
       responses: {
@@ -475,10 +480,7 @@ export const reembolsoOpenApiPaths = {
         "200": {
           description:
             "Dados da solicitação aprovada para impressão. Resposta sem cache.",
-          content: conteudoJsonComDados({
-            ...camposDetalhe,
-            cpfCompleto: { ...textoOpcional, pattern: "^[0-9]{11}$" },
-          }),
+          content: conteudoJsonComDados(camposDetalhe),
         },
         ...respostasComuns,
         "403": { description: "A sessão não pertence ao Financeiro." },

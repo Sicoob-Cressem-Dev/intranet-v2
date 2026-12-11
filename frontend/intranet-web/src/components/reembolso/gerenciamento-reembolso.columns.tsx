@@ -1,6 +1,7 @@
 import { Badge } from "@/src/components/ui/badge";
 import type { DataTableColumn } from "@/src/components/ui/data-table";
 import type { ReembolsoResumo } from "@/src/types/reembolso.types";
+import { formatarCpf } from "@/src/utils/cpf.utils";
 import { formatarDataReembolso } from "./reembolso.utils";
 
 export const statusReembolso = [
@@ -35,19 +36,6 @@ export const statusReembolso = [
 
 export function chaveStatus(status: string | null): string {
   return status?.trim().toUpperCase() ?? "";
-}
-
-export function CpfReembolso({ final }: { final: string | null }) {
-  if (!final) return "—";
-
-  return (
-    <>
-      <span aria-hidden="true">
-        ***.***.*{final.slice(0, 2)}-{final.slice(2)}
-      </span>
-      <span className="sr-only">CPF termina em {final}</span>
-    </>
-  );
 }
 
 export function StatusReembolso({
@@ -85,7 +73,7 @@ export const colunasReembolso: DataTableColumn<ReembolsoResumo>[] = [
     key: "cpf",
     header: "CPF",
     className: "whitespace-nowrap",
-    render: ({ cpfFinal }) => <CpfReembolso final={cpfFinal} />,
+    render: ({ cpfCompleto }) => (cpfCompleto ? formatarCpf(cpfCompleto) : "—"),
   },
   { key: "cidade", header: "Cidade", render: ({ cidade }) => cidade || "—" },
   {

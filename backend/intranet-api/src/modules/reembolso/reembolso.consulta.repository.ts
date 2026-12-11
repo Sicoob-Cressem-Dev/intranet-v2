@@ -9,6 +9,7 @@ type LinhaSolicitacao = {
   id: number;
   nome: string | null;
   cpfFinal: string | null;
+  cpfCompleto: string | null;
   cidade: string | null;
   dataAbertura: string | null;
   dataIda: string | null;
@@ -25,7 +26,6 @@ type LinhaIndicador = {
 
 type LinhaDetalhe = LinhaSolicitacao & {
   versao: string;
-  cpfCompleto: string | null;
   dataConclusao: string | null;
   autor: string | null;
   justificativa: string | null;
@@ -60,6 +60,7 @@ const beneficiarioDaSessao = [
 const colunasSolicitacao = `
   s.ID_SOLICITACAO_REEMBOLSO_DESPESA AS "id", s.NM_FUNCIONARIO AS "nome",
   CASE WHEN LENGTH(${cpfSolicitacao}) = 11 THEN SUBSTR(${cpfSolicitacao}, -4) END AS "cpfFinal",
+  CASE WHEN LENGTH(${cpfSolicitacao}) = 11 THEN ${cpfSolicitacao} END AS "cpfCompleto",
   s.NM_CIDADE AS "cidade", TO_CHAR(s.DT_ABERTURA, 'YYYY-MM-DD') AS "dataAbertura",
   TO_CHAR(s.DT_IDA, 'YYYY-MM-DD') AS "dataIda", TO_CHAR(s.DT_VOLTA, 'YYYY-MM-DD') AS "dataVolta",
   TRIM(s.DESC_ANDAMENTO) AS "status",
@@ -268,7 +269,6 @@ export async function detalharSolicitacao(
   const result = await connection.execute<LinhaDetalhe>(
     `SELECT ${colunasSolicitacao},
             TO_CHAR(s.ORA_ROWSCN) AS "versao",
-            CASE WHEN :imprimir = 1 AND LENGTH(${cpfSolicitacao}) = 11 THEN ${cpfSolicitacao} END AS "cpfCompleto",
             CASE WHEN s.SN_FINALIZADO = 1 THEN TO_CHAR(s.DT_FINALIZADO, 'YYYY-MM-DD') END AS "dataConclusao",
             s.NM_USUARIO_ABERTURA AS "autor", s.DESC_JTF_EVENTO AS "justificativa",
             CASE WHEN ${podeVerConta} THEN TRIM(s.NR_BANCO) END AS "banco",

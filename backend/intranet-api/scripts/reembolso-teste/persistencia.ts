@@ -120,6 +120,7 @@ export function criarPersistenciaSimulada(
       id,
       nome,
       cpfFinal: atual.cpf?.slice(-4) ?? null,
+      cpfCompleto: atual.cpf ?? null,
       cidade: dados.cidade,
       dataAbertura: dataHoraAbertura.slice(0, 10),
       dataIda: dados.dataIda,
@@ -206,7 +207,6 @@ export function criarPersistenciaSimulada(
       return {
         ...resumir(id, pedido),
         versao: atual.versao,
-        cpfCompleto: leitor.imprimir ? atual.cpf : null,
         dataConclusao: atual.concluido ? "2025-05-14" : null,
         autor: atual.nomeAbertura,
         justificativa: dados.justificativa,

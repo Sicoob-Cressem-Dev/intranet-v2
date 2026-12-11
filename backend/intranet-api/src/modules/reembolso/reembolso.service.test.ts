@@ -242,10 +242,12 @@ describe("Relatório protegido de reembolso", () => {
     });
   });
 
-  it("isola o CPF completo no relatório do Financeiro", async () => {
+  it("retorna o CPF completo no detalhe e no relatório do Financeiro", async () => {
     const detalhe = await reembolsoService.detalhar(15, financeiro);
-    expect(detalhe).toMatchObject({ podeImprimir: true, cpfFinal: "4725" });
-    expect(detalhe).not.toHaveProperty("cpfCompleto");
+    expect(detalhe).toMatchObject({
+      podeImprimir: true,
+      cpfCompleto: "52998224725",
+    });
     await expect(
       reembolsoService.imprimir(15, financeiro),
     ).resolves.toMatchObject({

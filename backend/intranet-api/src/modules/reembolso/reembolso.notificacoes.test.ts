@@ -145,7 +145,7 @@ describe("Notificações de reembolso", () => {
       expect(html).toContain("05/01/2026");
       expect(html).toContain("Visita &lt;externa&gt; &amp; reunião");
       expect(html).toContain("&lt;img src=x&gt;");
-      expect(html).toContain("***.***.*47-25");
+      expect(html).toContain("529.982.247-25");
       expect(html).not.toMatch(/<img|52998224725|PROTEGIDA|PARECER PRIVADO/);
       expect(html.match(/R\$\s1\.234,56/g)).toHaveLength(2);
     },
