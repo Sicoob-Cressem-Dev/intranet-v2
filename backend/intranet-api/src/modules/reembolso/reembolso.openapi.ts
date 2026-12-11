@@ -82,12 +82,13 @@ const camposResumo = {
   cpfFinal: {
     ...textoOpcional,
     pattern: "^[0-9]{4}$",
-    description: "Quatro últimos dígitos do CPF.",
+    description: "Quatro últimos dígitos do CPF, mantidos por compatibilidade.",
   },
   cpfCompleto: {
     ...textoOpcional,
     pattern: "^[0-9]{11}$",
-    description: "CPF completo da solicitação visível à sessão.",
+    description:
+      "CPF do beneficiário da solicitação visível à sessão. Retorna 11 dígitos sem pontuação, preservando zeros à esquerda, ou null quando não há um CPF de 11 dígitos no registro.",
   },
   cidade: textoOpcional,
   dataAbertura: dataOpcional,
@@ -278,7 +279,7 @@ export const reembolsoOpenApiPaths = {
       responses: {
         "200": {
           description:
-            "Página de solicitações e indicadores do conjunto autorizado.",
+            "Página de solicitações com CPF do beneficiário e indicadores do conjunto autorizado.",
           content: {
             "application/json": {
               schema: {
@@ -435,7 +436,7 @@ export const reembolsoOpenApiPaths = {
       responses: {
         "200": {
           description:
-            "Detalhe, despesas, pareceres e ações autorizadas. Os campos decisao, conclusao e dataConclusao são nulos quando indisponíveis. Resposta sem cache.",
+            "Detalhe com CPF do beneficiário, despesas, pareceres e ações autorizadas. Os campos decisao, conclusao e dataConclusao são nulos quando indisponíveis. Resposta sem cache.",
           content: conteudoJsonComDados({
             ...camposDetalhe,
             podeEditar: { type: "boolean" },

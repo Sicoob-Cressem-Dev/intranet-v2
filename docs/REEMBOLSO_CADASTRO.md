@@ -36,6 +36,8 @@ O módulo fica em `src/modules/reembolso`: routes → controller/schema → serv
 
 As 12 operações HTTP estão na seção **Reembolso** da documentação interativa em `http://localhost:3101/docs`. A especificação está em `http://localhost:3101/openapi.json`. A API exige o cookie de sessão `access_token`. Requisições de gravação também exigem a origem autorizada em `FRONTEND_URL`, verificada pelo `Origin` ou `Referer`.
 
+As respostas da listagem, do detalhe e da impressão expõem o CPF do beneficiário no campo `cpfCompleto`. O JSON usa uma string de 11 dígitos sem pontuação, preservando zeros à esquerda, ou `null` quando o registro não contém os 11 dígitos. As telas e os PDFs exibem o CPF com pontuação. O campo `cpfFinal` continua disponível para consumidores que usam os quatro últimos dígitos. A rota de impressão continua restrita ao Financeiro e às solicitações aprovadas.
+
 O cadastro aceita de 1 a 20 despesas. Cada novo comprovante deve ser um PDF de até 5 MB, com assinatura PDF no início do conteúdo. Datas usam o calendário de São Paulo, não podem ser futuras e a volta não pode anteceder a ida.
 
 ## Persistência e arquivos
